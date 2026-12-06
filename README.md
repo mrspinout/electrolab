@@ -22,7 +22,7 @@ Elektrische Verbindungen und grafische Koordinaten bleiben getrennt. Berechnung 
 
 Technologie: TypeScript, Vite, HTML, CSS und SVG.
 
-Voraussetzungen: Git, eine mit der installierten Vite-Version kompatible Node.js-Version und npm.
+Voraussetzungen: Git, npm und eine Node.js-Version, die mit den installierten Vite- und Vitest-Versionen kompatibel ist.
 
 ```sh
 npm ci
@@ -30,6 +30,12 @@ npm run dev
 ```
 
 Die im Terminal angezeigte URL im Browser öffnen. `npm ci` installiert die Abhängigkeiten gemäss `package-lock.json`.
+
+Automatisierte Tests einmalig ausführen:
+
+```sh
+npm test
+```
 
 Produktions-Build erstellen und lokal prüfen:
 
@@ -48,5 +54,6 @@ Die Web-App kann als statische Website bereitgestellt werden. Eine Veröffentlic
 
 - [AGENTS.md](AGENTS.md): Leitlinien für die Zusammenarbeit mit Coding-Agenten.
 - [Spezifikation](docs/SPECIFICATION.md): verbindlicher Funktionsumfang, fachliche Anforderungen, Modulgrenzen und Abnahmekriterien.
+- [Engine-Schnittstelle](docs/ENGINE.md): Schaltungsmodell, Berechnungsaufruf, Vorzeichen und Fehlerbehandlung.
 
 Dieses README beschreibt die langfristige Ausrichtung sowie Einrichtung und Nutzung. Kurzfristige Entwicklungsstände und erledigte Arbeitsschritte gehören nicht hierher; bei Bedarf kann dafür eine separate `ROADMAP.md` eingeführt werden.
