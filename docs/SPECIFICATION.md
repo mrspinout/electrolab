@@ -18,17 +18,18 @@ Der MVP ist erfolgreich, wenn Lernende im Browser fortlaufend neue, fachlich kor
 - Beschreibe die Schaltung durch eindeutige Komponenten- und Knoten-IDs, Anschlüsse sowie elektrische Parameter. Verbundene ideale Leiter entsprechen demselben elektrischen Knoten. Grafische Positionen gehören nicht in das physikalische Modell.
 - Das Referenzpotential liegt im MVP am Minuspol der Spannungsquelle. Für Widerstände gilt die passive Vorzeichenkonvention bezogen auf ihre geordneten Anschlüsse; für die Quelle ist zwischen Bezugsstrom vom Plus- zum Minuspol und abgegebenem Gesamtstrom zu unterscheiden.
 
-Die folgende Einstufung gilt für das Aufgabenangebot aus Generator und Renderer. Die Engine unterstützt unabhängig davon vollständig serien-/parallelreduzierbare Widerstandsnetzwerke ohne künstliche Grenze für Widerstandsanzahl oder Verschachtelungstiefe.
+Die folgende Einstufung unterscheidet Generator und Renderer. Die Engine unterstützt unabhängig davon vollständig serien-/parallelreduzierbare Widerstandsnetzwerke ohne künstliche Grenze für Widerstandsanzahl oder Verschachtelungstiefe.
 
-| Topologie | Anforderung an das Aufgabenangebot im MVP |
-| --- | --- |
-| Einzelwiderstand | Muss |
-| Zwei Widerstände in Serie | Muss |
-| Zwei Widerstände parallel | Muss |
-| Drei bis vier Widerstände in Serie oder parallel | Kann |
-| Einfache gemischte Schaltungen, z. B. R1 in Serie mit der Parallelschaltung aus R2 und R3 | Kann |
+| Topologie | Generator | Renderer im MVP |
+| --- | --- | --- |
+| Einzelwiderstand | Muss | Muss |
+| Zwei Widerstände in Serie | Muss | Muss |
+| Zwei Widerstände parallel | Muss | Muss |
+| Drei bis vier Widerstände in Serie oder parallel | Muss | Kann |
+| R1 in Serie mit der Parallelschaltung aus R2 und R3 | Muss | Kann |
+| R1 parallel zur Serieschaltung aus R2 und R3 | Muss | Kann |
 
-Kann-Topologien kommen für das Aufgabenangebot nur infrage, wenn Aufgabengenerierung, Darstellung und Prüfung ohne wesentlichen Mehraufwand innerhalb der bestehenden Modulgrenzen möglich sind. Die Muss-Anforderungen dürfen dadurch nicht verzögert oder qualitativ eingeschränkt werden. Bei Aufnahme sind die konkret unterstützten Aufgabenvarianten und ihre Tests hier nachzuführen.
+Die zusätzlichen Generatorvorlagen gehören zum vereinbarten Umfang von Etappe 2. Ihre grafische Darstellung kommt nur infrage, wenn sie ohne wesentlichen Mehraufwand innerhalb der bestehenden Modulgrenzen möglich ist; Muss-Darstellungen dürfen dadurch nicht verzögert oder qualitativ eingeschränkt werden. Die spätere Oberfläche darf über Generatorfilter ein kleineres, tatsächlich darstellbares Angebot auswählen.
 
 Das knotenbasierte Schaltungsmodell ist unabhängig vom Berechnungsverfahren und von Layoutvorlagen. Die Engine verwendet intern eine Serien-/Parallelreduktion mit anschliessender Rückverteilung von Spannungen und Strömen. Der Reduktionsbaum und die ungerundeten Betriebswerte seiner Teilgruppen bleiben intern für spätere Lösungswege zugänglich; eine öffentliche Erklärungsschnittstelle gehört nicht zu Etappe 1. Allgemeine, nicht reduzierbare Netzwerke erfordern später ein weiteres Berechnungsverfahren.
 
@@ -58,33 +59,34 @@ Folgende Kategorien sind Muss-Anforderungen im MVP:
 
 | Kategorie | Inhalt und Antwortformat |
 | --- | --- |
-| Grundlagen | Die vier Grössen aus Abschnitt 2.2 ihren Bezeichnungen, Formelzeichen und Einheiten zuordnen; grundlegende Beziehungen wie U = R · I, P = U · I sowie gleiche Ströme in Serie und gleiche Spannungen an parallelen Zweigen erkennen. Je Aufgabe eine Auswahlfrage mit genau einer richtigen Antwort. |
-| Schaltungsberechnung | Aus gegebenen Werten eine gesuchte Grösse bestimmen; numerische Eingabe mit vorgegebener Einheit. |
-| Formelauswahl zum ohmschen Gesetz | Die nach der gesuchten Grösse aufgelöste Form U = R · I, I = U / R oder R = U / I auswählen. |
+| Grundwissen | Physikalische Grösse, Formelzeichen, ausgeschriebene Einheit und Einheitenzeichen sauber unterscheiden. Formelauswahl zu U = R · I und P = U · I; gleiche Ströme in Serie und gleiche Spannungen an parallelen Zweigen erkennen. Genau eine richtige Auswahlantwort. |
+| Grundberechnungen | Aus U = R · I jeweils U, R oder I bestimmen; aus P = U · I jeweils P, U oder I bestimmen. Zwei gegebene Grössen, numerische Eingabe mit vorgegebener Einheit; kein Schaltbild nötig. |
+| Schaltungsberechnungen | Gesamt- und Teilgrössen einer gegebenen Widerstandsschaltung bestimmen; numerische Eingabe mit vorgegebener Einheit. |
 
-Die Formelauswahl nutzt dasselbe einfache Antwortformat wie die Grundlagenfragen und ist deshalb als Erweiterung mit geringem Aufwand im MVP vorgesehen. Sie prüft das Erkennen einer passenden Formel, nicht das selbstständige algebraische Umformen. Freie Formeleingaben und ein symbolischer Formelparser sind nicht erforderlich.
+Die Formelauswahl gehört zum Grundwissen. Sie prüft das Erkennen einer passenden Formel, nicht das selbstständige algebraische Umformen. Freie Formeleingaben und ein symbolischer Formelparser sind nicht erforderlich. Numerisch unbekannte Spannungen und Widerstände sind bei Grundberechnungen bereits enthalten: Ein vollständiger Einzelwiderstandsfall wird mit der Engine berechnet, anschliessend werden nur die gewählten Angaben freigegeben. Das vollständige Modell bleibt dabei im Bewertungsbereich.
 
 Bei Schaltungsberechnungen sind alle Widerstandswerte und die Quellenspannung gegeben; jeweils eine weitere Grösse wird abgefragt. Je nach Schaltung:
 
 | Schaltung | Mögliche gesuchte Grössen |
 | --- | --- |
 | Einzelwiderstand | I, P |
-| Serieschaltung | R_ges, I_ges, U_i, P_i, P_ges |
+| Serieschaltung | R_ges, I_ges, U_i, I_i, P_i, P_ges |
 | Parallelschaltung | R_ges, I_ges, I_i, P_i, P_ges |
+| Beide einfachen gemischten Formen | R_ges, I_ges, I_i, P_i, P_ges; U_i nur an Widerständen, die nicht direkt an beiden Quellenpolen liegen |
 
 Dabei bezeichnet i einen vorhandenen Widerstand. Keine trivialen Abfragen bereits sichtbarer Werte. Für das Einstiegsprofil werden bei Bedarf zusätzliche, von der Engine berechnete Zwischengrössen angegeben: z. B. R_ges für die Berechnung von I_ges oder U und I für eine Leistungsberechnung. Die gesuchte Grösse muss damit durch Anwendung einer Grundbeziehung bestimmbar sein; selbstständige Berechnungsketten werden erst mit einer späteren Schwierigkeitsdimension eingeführt.
 
-Aufgaben mit numerisch unbekannter Quellenspannung oder unbekanntem Widerstand sind eine spätere Erweiterung. Das Aufgabenmodell muss neben Zahlenantworten und Auswahlfragen später auch Verständnis- und Transferaufgaben zulassen; deren Bewertung muss nicht auf einen einzelnen Zahlenwert reduziert werden.
+Die Vollständigkeit der Hilfsangaben ist eine Eigenschaft des Einstiegsprofils, keine Vorgabe des allgemeinen Aufgabenmodells. Dieses erlaubt eine beliebige Folge von Lösungsschritten, deren Eingänge auch aus vorherigen Schritten stammen dürfen. Kategorie und Antwortformat sind getrennt, sodass später Verständnis-, Prognose-, Diagnose- und Transferaufgaben ergänzt werden können. Eine spätere Kategorie muss nicht auf Zahlenantworten beschränkt sein. Schaltungsaufgaben mit unbekannten Modellparametern bleiben eine Erweiterung.
 
 ## 3. Aufgabengenerator und Antwortbewertung
 
-Der Generator wählt eine Aufgabenkategorie und dazu passende Inhalte. Für Schaltungsberechnungen wählt er eine unterstützte Topologie, geeignete Parameter und eine gesuchte Grösse. Er verwendet die Engine als einzige Quelle für numerische Referenzlösungen und zusätzlich angegebene Zwischengrössen. Es gibt keine unabhängige zweite Implementierung derselben Berechnung im Generator oder in der UI. Grundlagenfragen und Formelauswahl stammen aus einem fachlich geprüften Katalog mit eindeutigen Antwortschlüsseln; dafür ist kein Schaltungsmodell nötig.
+Der Generator wählt aus einem endlichen Katalog freigegebener Varianten. Alle numerischen Referenzen und zusätzlich angegebenen berechneten Hilfsgrössen stammen aus der öffentlichen Engine-Schnittstelle, auch bei Grundberechnungen. Widerstandsparameter sind gegebene Werte des validierten Modells. Es gibt keine zweite numerische Lösungsimplementierung im Generator oder in der UI und keinen Zugriff auf private Reduktionsbäume. Grundwissensfragen stammen aus einem fachlich geprüften Katalog mit eindeutigen Antwortschlüsseln; dafür ist kein Schaltungsmodell nötig.
 
-- Das Einstiegsprofil muss konsequent ohne Taschenrechner lösbar sein. Verwende einen konfigurierbaren Pool gezielt abgestimmter Zahlenkombinationen statt unabhängig gezogener Spannungen und Widerstände. Gegebene Werte, nötige Zwischenwerte und Ergebnisse sollen ganzzahlig oder einfach im Kopf berechenbar sein, z. B. mit Hälften, Vierteln oder Zehnteln. Vermeide periodische Dezimalzahlen und Aufgaben, die einen Rundungsschritt benötigen.
+- Das Einstiegsprofil muss konsequent ohne Taschenrechner lösbar sein. Verwende einen kuratierten Pool gezielt abgestimmter Zahlenkombinationen statt unabhängig gezogener Spannungen und Widerstände. Im implementierten Profil sind die elektrischen Werte positiv, höchstens 100 SI-Einheiten gross und ganzzahlig oder halbzahlig. Prüfe auch die nötigen arithmetischen Zwischenwerte: Für zwei Parallelwiderstände kann die Produkt-/Summenformel verwendet werden; bei drei bis vier Parallelwiderständen nutzt das Profil gleiche Widerstandswerte und R_ges = R / n. Keine periodischen Resultate und kein erforderlicher Rundungsschritt. Diese Grenzen gelten nicht für die Engine oder das allgemeine Aufgabenmodell.
 - Verwende im Einstiegsprofil ausschliesslich V, A, Ω und W, auch in Schaltbildern und Lösungswegen. Keine Massvorsätze und keine Einheitenumrechnung durch die Lernenden.
 - Variiere Aufgabeninhalte, gesuchte Grössen und geeignete Zahlenkombinationen. Keine unmittelbar identische Folgeaufgabe, sofern der konfigurierte Pool Alternativen bietet. Auswahlfragen dürfen nicht allein über die Position der richtigen Antwort lösbar sein.
-- Aufgaben sollen mit einer reproduzierbaren Zufallsquelle generierbar sein (für Tests und Fehleranalyse).
-- Jede Aufgabe enthält mindestens Kategorie und Antwortformat, Aufgabenkennung bzw. reproduzierbare Parameter, Aufgabenstellung, gegebene Informationen, Antwortvorgabe und eine Erklärung bzw. einen Lösungsweg. Numerische Aufgaben ergänzen Schaltungsmodell, gesuchte Grösse und Zielkomponente (oder Gesamtschaltung), SI-Referenzwert, Anzeigeeinheit und Genauigkeitsvorgabe. Auswahlfragen enthalten Antwortoptionen mit stabilen IDs und genau einer korrekten Antwort-ID. Grafische Layoutinformationen können separat mitgeführt werden.
+- Aufgaben werden mit einer injizierten Zufallsquelle erzeugt; eine Seed-Hilfsfunktion ermöglicht reproduzierbare Folgen. Gleicher Seed, gleiche Filter, gleicher Poolstand und gleiche Aufrufreihenfolge erzeugen dieselben Aufgaben einschliesslich Antwortreihenfolge. Auswahlantworten werden mit Fisher-Yates gemischt. Es gibt keine versteckte Zufallsquelle und keine unbegrenzten Suchschleifen.
+- Aufgaben sind eigenständige typisierte Datenobjekte mit getrennten Lernenden- und Bewertungsbereichen. `getTaskView` gibt ausschliesslich die Lernendenansicht zurück. Referenzwert, Antwortschlüssel, Provenienz und Lösungen bleiben im Bewertungsbereich. Grundberechnungen enthalten dort das vollständige Modell; nur bei Schaltungsberechnungen mit gegebenen Modellparametern ist es auch in der Lernendenansicht vorhanden. Aufgabenstellung und sichtbare Angaben dürfen weder die Zielgrösse noch versehentliche Formel- oder Ergebnishinweise enthalten. Grafische Layoutinformationen gehören nicht zum Aufgabenmodell.
 
 Beispiele geeigneter Kombinationen für Schaltungsberechnungen (idealisierte Rechenmodelle, keine Bauteildimensionierung):
 
@@ -92,13 +94,13 @@ Beispiele geeigneter Kombinationen für Schaltungsberechnungen (idealisierte Rec
 | --- | --- | --- |
 | Einzelwiderstand | 12 V; 6 Ω | I = 2 A; P = 24 W |
 | Serie | 12 V; R1 = 2 Ω; R2 = 4 Ω | R_ges = 6 Ω; I_ges = 2 A; U1 = 4 V; U2 = 8 V; P1 = 8 W; P2 = 16 W; P_ges = 24 W |
-| Parallel | 12 V; R1 = 6 Ω; R2 = 12 Ω | R_ges = 4 Ω; I1 = 2 A; I2 = 1 A; I_ges = 3 A; P1 = 24 W; P2 = 12 W; P_ges = 36 W |
+| Parallel | 12 V; R1 = 3 Ω; R2 = 6 Ω | R_ges = 2 Ω; I1 = 4 A; I2 = 2 A; I_ges = 6 A; P1 = 48 W; P2 = 24 W; P_ges = 72 W |
 
-Die Wahl einfacher Zahlen ersetzt nicht die Begrenzung der Rechenschritte nach Abschnitt 2.3. Auch bei Kann-Topologien gilt das Einstiegsprofil.
+Die Wahl einfacher Zahlen ersetzt nicht die Begrenzung der Rechenschritte nach Abschnitt 2.3. Auch bei den zusätzlichen Generatorvorlagen gilt das Einstiegsprofil.
 
 ### Spätere Schwierigkeitsdimensionen
 
-Massvorsätze und Einheitenumrechnung, anspruchsvollere Zahlenwerte sowie die Anzahl selbstständig auszuführender Berechnungsschritte sind getrennt konfigurierbare Erweiterungen. Eine zusätzliche Topologie darf nicht automatisch alle anderen Anforderungen erschweren. Diese Einschränkungen und Erweiterungen gehören zum Generator und zur Aufgabenpräsentation, nicht zum Solver. Im MVP genügt das Einstiegsprofil; weitere Profile müssen noch nicht implementiert werden.
+Arithmetischer Anspruch, Massvorsätze/Einheitenumrechnung, Schaltungskomplexität (Topologie und Widerstandsanzahl), Rechenaufwand, Hilfestellungen und kognitiver Anspruch sind grundsätzlich unabhängige Dimensionen. Auch Zielgrösse und Antwortformat sollen unabhängig wählbar bleiben, soweit fachlich sinnvoll. Eine komplexere Schaltung erfordert nicht automatisch schwierigere Zahlen, weniger Hilfe oder einen höheren kognitiven Anspruch. Diese Eigenschaften gehören zu Aufgabengenerierung und Präsentation, nicht zum Solver. Im MVP genügt das schlanke Einstiegsprofil; ein allgemeines Schwierigkeitsregelwerk wird noch nicht implementiert.
 
 ### Einheiten und Toleranz
 
@@ -106,13 +108,13 @@ Bei numerischen Aufgaben wird die Anzeigeeinheit gemäss Einstiegsprofil eindeut
 
 Die Einstiegsergebnisse sind exakt mit höchstens zwei Nachkommastellen darstellbar; eine Rundungsaufforderung ist dafür nicht nötig. Für die numerische Bewertung gilt eine absolute Toleranz von 0.005 Anzeigeeinheiten um den ungerundeten Referenzwert zuzüglich minimaler Gleitkommatoleranz. Auch genauere richtige Eingaben sind zulässig. Positive Zielwerte dürfen nicht zu 0.00 gerundet werden. Anzeige- und Toleranzregeln sind getrennt von der physikalischen Berechnung zu testen; die Engine rundet nicht.
 
-Akzeptiere Dezimalpunkt und Dezimalkomma. Leere, mehrdeutige, nicht numerische und nicht endliche Eingaben sind ungültig und werden nicht als fachlich falsche Antwort gewertet. Im MVP sind keine Tausendertrennzeichen, Einheiten im Eingabefeld oder arithmetischen Ausdrücke nötig. Auswahlantworten werden anhand der Antwort-ID ohne numerische Toleranz bewertet; eine fehlende Auswahl ist eine ungültige Eingabe.
+Akzeptiere Dezimalpunkt und Dezimalkomma sowie ein optionales Vorzeichen. Die gesamte Eingabe wird geprüft: Leere, gemischte Trennzeichen, nicht numerische und nicht endliche Eingaben sind ungültig und werden nicht als fachlich falsch gewertet. Tausendertrennzeichen, Einheiten, Exponentialschreibweise und arithmetische Ausdrücke gehören nicht zum MVP. Punkt und Komma bedeuten ausschliesslich Dezimaltrennzeichen. Auswahlantworten werden anhand der Antwort-ID ohne numerische Toleranz bewertet; eine fehlende oder unbekannte Auswahl-ID ist ungültig. Eine syntaktisch gültige falsche Zahl bleibt fachlich falsch. Rückgaben enthalten sachliche Codes für korrekt, falsch oder ungültig; sie unterstellen keine Fehlvorstellungen und liefern Lösungen nicht automatisch mit.
 
 ## 4. Benutzeroberfläche und Ablauf
 
 Eine responsive HTML/CSS-Seite, desktoporientiert, auch auf kleineren Bildschirmen nutzbar. Keine Anmeldung und keine Serverkommunikation für die Übungsfunktion.
 
-1. Aufgabenkategorie wählen: Grundlagen, Schaltungsberechnung, Formelauswahl oder «Zufall». Nur für Schaltungsberechnungen zusätzlich eine unterstützte Topologie oder «Zufall» wählen. Biete nur tatsächlich umgesetzte Topologien an. «Zufall» bezeichnet die zufällige Auswahl und ist von einer gemischten Widerstandsschaltung zu unterscheiden.
+1. Aufgabenkategorie wählen: Grundwissen, Grundberechnungen, Schaltungsberechnungen oder «Zufall». Nur für Schaltungsberechnungen zusätzlich eine unterstützte Topologie oder «Zufall» wählen. Biete nur tatsächlich darstellbare Topologien an. «Zufall» bezeichnet die zufällige Auswahl und ist von einer gemischten Widerstandsschaltung zu unterscheiden.
 2. Aufgabe mit klarer Fragestellung und gegebenen Informationen anzeigen; bei Schaltungsberechnungen mit Schaltbild, bei Auswahlfragen mit Antwortoptionen.
 3. Zahlenwert mit sichtbarer Einheit eingeben oder genau eine Antwortoption auswählen; Antwort per Button oder Enter prüfen.
 4. Sachliche Rückmeldung: korrekt, noch nicht korrekt oder ungültige Eingabe. Erneute Versuche ermöglichen.
@@ -140,6 +142,7 @@ Vorgeschlagene Struktur (anpassbar, wenn die Modulgrenzen erhalten bleiben):
 ```text
 src/
   engine/      # Schaltungsmodell, Validierung, Solver, physikalische Grössen
+  tasks/       # gemeinsame Aufgabentypen und explizite Lernendenansicht
   generator/   # Aufgabenvarianten, Kataloge und reproduzierbare Erzeugung
   assessment/  # Zahlen-/Auswahlprüfung, Einheiten, Bewertung und Erklärungen
   renderer/    # SVG-Darstellung und Layout
@@ -154,6 +157,8 @@ Die Engine erhält ein Schaltungsmodell und gibt ein strukturiertes, typisiertes
 Öffentlicher Einstieg ist `analyzeCircuit(circuit: Circuit): AnalysisResult` aus `src/engine/index.ts`. Ergebnisse unterscheiden Erfolg und Fehler über `ok`. Anschlussmodell, Einheiten, Vorzeichen, Fehlerkategorien und ein vollständiges Aufrufbeispiel sind in der [Engine-Schnittstelle](ENGINE.md) dokumentiert. Die internen Module `validate.ts`, `reduce.ts` und `solve.ts` trennen Validierung, Reduktionsstruktur und Berechnung; `types.ts` enthält die fachlichen Datentypen. Tests laufen mit Vitest in einer Node-Umgebung, die TypeScript-Prüfung umfasst auch Tests und Testkonfiguration.
 
 Generator, Antwortbewertung und Renderer verwenden bei Schaltungsaufgaben den fachlichen Kern, nicht umgekehrt. Aufgaben- und Antworttypen unterscheiden numerische Aufgaben und Auswahlfragen ausdrücklich; eine Schaltung ist nicht für jede Kategorie verpflichtend. Kataloginhalte und Auswahlbewertung gehören ausserhalb des Solvers. Der Renderer zeigt nur die gegebenen Werte, solange die Lösung nicht angefordert wurde. Lösungswege werden anhand der tatsächlichen Aufgabe und berechneter Werte erstellt, ohne eine zweite numerische Referenzberechnung einzuführen.
+
+Generator und Bewertung haben getrennte öffentliche Einstiege: `generateTask(request, random)` und `assessAnswer(task, answer)`. `getTaskView(task)` projiziert die Lernendenangaben; `getSolution(task)` liefert auf Abruf eine Erklärung bzw. strukturierte Lösungsschritte. Datenverträge, Filter und Grenzen stehen in [Aufgaben und Bewertung](TASKS.md). Die Module benötigen weder DOM noch Persistenz und verwenden keine zusätzliche Laufzeitbibliothek.
 
 ## 7. Tests und Abnahmekriterien
 
@@ -188,14 +193,15 @@ Generatorprüfungen verwenden zusätzlich die ganzzahligen Beispiele aus Abschni
 - [x] Solver ist unabhängig von der UI ausführbar und liefert alle definierten Resultate für Einzelwiderstand sowie vollständig serien-/parallelreduzierbare Netzwerke.
 - [x] Vier Widerstände in Serie und parallel, beide grundlegenden gemischten Topologien und mehrfach verschachtelte Netze sind mit unabhängigen Referenzen getestet; Anschlussrichtungen, Vorzeichen und Leistungsbilanz sind geprüft. Der interne Reduktionsbaum samt Teilgruppenwerten bleibt erhalten.
 - [x] Fachliche Referenzfälle und Fehlerfälle sind automatisiert getestet (u. a. R = 0, negative oder nicht endliche Werte, fehlende Knoten, Quellenkurzschluss, nicht unterstützte Topologie und numerische Bereichsfehler).
-- [ ] Das Aufgabenangebot deckt die Muss-Topologien ab; Kann-Topologien sind keine Abnahmevoraussetzung und erfüllen bei Aufnahme dieselben Qualitätskriterien.
-- [ ] Grundlagenkatalog deckt alle vier Grössen, ihre Formelzeichen und Einheiten sowie die Beziehungen aus Abschnitt 2.3 ab. Alle Einträge sind fachlich geprüft und haben genau eine korrekte Antwort; auch nach Umordnung der Optionen bleibt die Bewertung korrekt.
-- [ ] Formelauswahl deckt U = R · I, I = U / R und R = U / I ab; passende und unpassende Antwortoptionen sowie fehlende Auswahl sind getestet.
-- [ ] Der Generator liefert für einen reproduzierbaren Satz vieler Aufgaben (z. B. 100 pro unterstützter Topologie sowie alle Katalogeinträge) gültige, lösbare Aufgaben; keine schon angegebenen numerischen Zielgrössen, keine Anzeige-/Einheiteninkonsistenzen und keine unmittelbar identischen Folgeaufgaben bei vorhandenen Alternativen.
-- [ ] Alle Zahlenkombinationen und Zielgrössen des Einstiegsprofils sind ohne Taschenrechner mit einfachen Ergebnissen und ohne Rundungsschritt lösbar. Nur V, A, Ω und W werden verwendet. Nötige Zwischengrössen sind gegeben, sodass keine selbstständige Berechnungskette erforderlich ist.
-- [ ] Generatorregeln beschränken den Solver nicht: Nicht ganzzahlige Eingangsparameter und Ergebnisse ausserhalb des Einstiegsprofils sind durch unabhängige Engine-Tests abgedeckt. Aufgabenmodell und Generatorkonfiguration erlauben spätere getrennte Erweiterungen von Zahlenwerten, Massvorsätzen und Rechenschritten.
-- [ ] Numerische Antwortbewertung akzeptiert korrekte und genauere Eingaben, Dezimalpunkt/-komma und prüft Toleranzgrenzen sowie ungültige Eingaben. Auswahlbewertung verwendet Antwort-IDs und unterscheidet fehlende von falschen Antworten.
-- [ ] Lösungswege stimmen mit gegebenen Informationen, Schaltung, Einheiten und Engine-Ergebnissen überein; Auswahlfragen bieten eine fachlich richtige Begründung. Lösungen bleiben bis zum Abruf verborgen.
+- [x] Der Generator unterstützt Einzelwiderstände, Serie und Parallel mit zwei bis vier Widerständen sowie beide einfachen gemischten Grundformen. Der Rendererumfang wird getrennt geprüft.
+- [x] Grundwissenskatalog unterscheidet alle vier Grössen, ihre Formelzeichen, Einheiten und Einheitenzeichen. Formelauswahl und grundlegende Serien-/Parallelbeziehungen sind abgedeckt. Genau eine richtige Antwort je Frage; Umordnung erhält den Schlüssel und ermöglicht jede richtige Antwortposition.
+- [x] Grundberechnungen decken die sechs beschriebenen Formelumstellungen ab. Die numerischen Referenzen und Hilfswerte stimmen mit der Engine überein.
+- [x] Alle Generatorvarianten sind vollständig geprüft; zusätzlich 100 reproduzierbare Aufgaben je unterstützter Topologie/Anzahl. Keine sichtbaren Zielgrössen, keine Anzeige-/Einheiteninkonsistenzen und keine unmittelbar identischen Folgeaufgaben bei vorhandenen Alternativen.
+- [x] Alle Zahlenkombinationen, Zielgrössen und erforderlichen arithmetischen Zwischenwerte des Einstiegsprofils sind kopfrechentauglich und benötigen keine Rundung. Nur V, A, Ω und W; die erforderlichen Hilfsgrössen sind gegeben.
+- [x] Generatorregeln beschränken den Solver nicht. Das allgemeine Aufgabenmodell erlaubt mehrstufige Lösungswege ohne vorgegebene Hilfsgrössen; unabhängige Schwierigkeitsdimensionen sind dokumentiert, ohne ein allgemeines Regelwerk zu implementieren.
+- [x] Numerische Antwortbewertung akzeptiert korrekte gerundete und genauere Eingaben sowie Dezimalpunkt/-komma; Toleranzgrenzen und ungültige Eingaben sind getestet. Auswahlbewertung unterscheidet richtige, falsche, fehlende und unbekannte Antwort-IDs.
+- [x] Erklärungen und strukturierte Lösungsschritte stimmen mit Angaben, Einheiten und Engine-Ergebnissen überein und sind von der Lernendenansicht getrennt.
+- [ ] Darstellung der Lösungen nur auf Abruf sowie Formatierung der Lösungsschritte sind in der Oberfläche geprüft.
 - [ ] Alle Muss-Topologien und aufgenommenen Kann-Topologien sind grafisch korrekt und lesbar. Alle Aufgabenkategorien sind per Tastatur bedienbar; Aufgaben- und Kategorienwechsel setzen Eingaben, Auswahl, Lösung und Rückmeldungen zuverlässig zurück.
 - [ ] `npm test` führt die Tests einmalig aus, `npm run build` ist erfolgreich; die Browserprüfung ist dokumentiert.
 - [ ] Keine Anmeldung, keine personenbezogenen Daten, keine externen Laufzeitdienste notwendig.
@@ -204,20 +210,20 @@ Generatorprüfungen verwenden zusätzlich die ganzzahligen Beispiele aus Abschni
 
 1. Knotenbasiertes Schaltungsmodell und Engine für vollständig serien-/parallelreduzierbare Netzwerke; Reduktionsbaum und interne Zwischenergebnisse erhalten, Minuspol als Referenz. Vitest und strikte TypeScript-Prüfung einrichten; fachliche Referenz-, Vorzeichen-, Invarianten- und Fehlertests ausführen.
 2. Geprüfte Aufgabenkataloge, Generator mit Einstiegsprofil sowie Zahlen- und Auswahlbewertung mit Tests.
-3. SVG-Renderer für die Muss-Topologien; Erklärungen, Lösungswege und einfache Web-Oberfläche für alle drei Kategorien. Kann-Topologien nur nach der Aufwandsschranke aus Abschnitt 2.1.
+3. SVG-Renderer für die Muss-Darstellungen; Erklärungen, Lösungswege und einfache Web-Oberfläche für alle drei Kategorien. Weitere Darstellungen nur nach der Aufwandsschranke aus Abschnitt 2.1.
 4. Integration, fachliche und visuelle Prüfung, Build und Dokumentation.
 
 Jede Etappe soll einen überprüfbaren Zwischenstand liefern. Insbesondere die Engine soll bereits vor der Entwicklung der Oberfläche isoliert geprüft werden können.
 
 ## 9. Perspektiven – ausdrücklich ausserhalb des MVP
 
-- Freies algebraisches Umstellen und numerische Aufgaben mit unbekannten Widerständen/Quellenspannungen; die einfache Formelauswahl gehört bereits zum MVP.
+- Freies algebraisches Umstellen und Schaltungsaufgaben mit unbekannten Modellparametern; Grundberechnungen mit unbekanntem U, R, I oder P sowie Formelauswahl gehören bereits zum MVP.
 - Weitere Schwierigkeitsprofile nach Abschnitt 3; elektrische Energie und Wirkungsgrad.
 - Aufgabenangebote über die Muss- und Kann-Varianten aus Abschnitt 2.1 hinaus; nicht serien-/parallelreduzierbare Netzwerke, weitere Quellen und Bauelemente; Knotenanalyse, sofern sinnvoll.
-- Vertiefte Verständnis-, Prognose- und Transferaufgaben über die einfachen Grundlagenfragen hinaus, z. B. begründete Aussagen zu Auswirkungen von Schaltungsänderungen; interaktive Messungen und Fehlerdiagnose.
+- Vertiefte Verständnis-, Prognose-, Diagnose- und Transferaufgaben über die einfachen Grundwissensfragen hinaus, z. B. begründete Aussagen zu Auswirkungen von Schaltungsänderungen; interaktive Messungen und Fehlerdiagnose.
 - Kompetenzbasierte Levels, adaptive Aufgaben, praxisnahe Missionen, Spielstand und gegebenenfalls Phaser oder eine andere Spieloberfläche.
 - GitHub-Pages-Deployment, bei Bedarf später Internationalisierung. Keine Veröffentlichung ohne Freigabe.
 
 ## 10. Offene Entscheidungen
 
-Vor der breiteren Nutzung sind insbesondere zu klären: konkrete curriculare Zuordnung und Lernziele, erweiterte Aufgabenpools und spätere Schwierigkeitsprofile, Notation und Rundungspraxis dieser späteren Profile, Lizenzierung sowie konkrete Gestaltung und Hosting. Welche Kann-Topologien sich mit geringem Mehraufwand als Aufgaben generieren und darstellen lassen, wird in den entsprechenden Etappen geprüft; die Muss-Abnahme bleibt davon unabhängig. Das Einstiegsprofil und die übrigen Muss-Anforderungen gelten bis zu einer ausdrücklich vereinbarten Änderung.
+Vor der breiteren Nutzung sind insbesondere zu klären: konkrete curriculare Zuordnung und Lernziele, erweiterte Aufgabenpools und spätere Schwierigkeitsprofile, Notation und Rundungspraxis dieser späteren Profile, Lizenzierung sowie konkrete Gestaltung und Hosting. Der Aufwand für die zusätzlichen Schaltungsdarstellungen wird in Etappe 3 geprüft; die Muss-Abnahme bleibt davon unabhängig. Das Einstiegsprofil und die übrigen Muss-Anforderungen gelten bis zu einer ausdrücklich vereinbarten Änderung.

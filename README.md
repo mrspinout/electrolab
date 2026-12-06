@@ -55,5 +55,6 @@ Die Web-App kann als statische Website bereitgestellt werden. Eine Veröffentlic
 - [AGENTS.md](AGENTS.md): Leitlinien für die Zusammenarbeit mit Coding-Agenten.
 - [Spezifikation](docs/SPECIFICATION.md): verbindlicher Funktionsumfang, fachliche Anforderungen, Modulgrenzen und Abnahmekriterien.
 - [Engine-Schnittstelle](docs/ENGINE.md): Schaltungsmodell, Berechnungsaufruf, Vorzeichen und Fehlerbehandlung.
+- [Aufgaben und Bewertung](docs/TASKS.md): Datenmodell, reproduzierbare Generierung, Einstiegsprofil und Antwortbewertung.
 
 Dieses README beschreibt die langfristige Ausrichtung sowie Einrichtung und Nutzung. Kurzfristige Entwicklungsstände und erledigte Arbeitsschritte gehören nicht hierher; bei Bedarf kann dafür eine separate `ROADMAP.md` eingeführt werden.
