@@ -1,6 +1,6 @@
 # ElectroLab – Prüfung des ersten Prototyps
 
-Stand: 7. Dezember 2026. Der aktuelle Prüfstand steht im letzten Abschnitt «Abschlussoptimierungen und Browserregressionen». Die vorherigen Abschnitte dokumentieren die ursprüngliche Integration und damalige technische Einschränkungen.
+Stand: 7. Dezember 2026. Die letzten Abschnitte dokumentieren die Abschlussoptimierungen und die Vorbereitung der Veröffentlichung. Die vorherigen Abschnitte dokumentieren die ursprüngliche Integration und damalige technische Einschränkungen.
 
 ## Automatisiert
 
@@ -72,3 +72,19 @@ Tatsächlich visuell betrachtet wurden die von Chrome erzeugten Screenshots alle
 Die frühere Einschränkung des nativen Computer-Use-Zugangs verhinderte diese ausdrücklich beauftragten, separaten Playwright-Tests nicht. Beim ersten Lauf in der Sandbox blockierte deren Prozessbeschränkung das Beenden des eigenen Testservers. Nach gezielter Bereinigung dieses Testprozesses lief die korrigierte Suite ausserhalb der Sandbox vollständig und mit erfolgreichem automatischem Aufräumen. Die bestehende Live-Vorschau auf Port 5173 blieb erhalten; der Testserver verwendete ausschliesslich Port 4174.
 
 Verbleibende Grenzen: Die kleinen Ansichten wurden als Chrome-Viewports mit Tastatureingaben geprüft, nicht auf physischen Mobilgeräten oder mit Touch-Gesten. Firefox, Safari/WebKit, Screenreader und ein vollständiger manueller Tastaturdurchlauf aller Controls wurden nicht geprüft. Die acht Regressionen ergänzen die fachlichen Tests und die abgeschlossene unabhängige Beurteilung, ersetzen aber keine vollständige Browser-/Gerätematrix. Für den Browser-Testbefehl wird installiertes Google Chrome benötigt.
+
+## Vorbereitung der Veröffentlichung v0.1.0
+
+Der manuelle [Pages-Workflow](../.github/workflows/deploy-pages.yml) und der [Veröffentlichungsprozess](DEPLOYMENT.md) wurden vorbereitet. Es wurde kein Workflow auf GitHub ausgelöst, keine GitHub-Einstellung geändert und kein Commit, Push oder Git-Tag erstellt.
+
+Lokal geprüft unter Windows mit Node.js 26.14.0:
+
+- Reproduzierbare Installation mit `npm ci` aus der abschliessenden Lockdatei erfolgreich. Eine für die Testkonfiguration nötige reine Entwicklungsabhängigkeit `@types/node` ist ergänzt; Anwendungscode und Gestaltung blieben unverändert.
+- Alle 1'351 Modultests in 13 Dateien, die strikte TypeScript-Prüfung und der normale Produktions-Build erfolgreich.
+- Je acht Browser-Regressionen mit installiertem Chrome 158.0.8127.38 und mit `CI=true`/Playwright Chromium Headless Shell 159.0.8154.6 erfolgreich. Der zweite Lauf prüft die CI-Browserauswahl auf Windows, nicht die Linux-Systempakete des GitHub-Runners.
+- Der endgültige Workflow besteht `actionlint` 1.7.12. Der Prüfer wurde ausserhalb der Projektabhängigkeiten aus dem offiziellen Release geladen und vor Ausführung anhand seiner SHA-256-Prüfsumme geprüft.
+- Die tatsächlich im Workflow stehenden Branch-/Tag-Prüfungen wurden lokal mit acht zulässigen bzw. abzulehnenden Kombinationen ausgeführt. Der Versionsabgleich akzeptiert v0.1.0 mit den bestehenden Paket-/Lockfile-Versionen und verweigert eine abweichende Tagversion. Die Checkout-/Tag-Commit-Zuordnung kann erst mit einem vorhandenen Release-Tag auf GitHub vollständig geprüft werden; lokal wurde dafür kein Tag erzeugt.
+- `npm run build -- --base /electrolab/` erfolgreich. Der gebaute Stand wurde über `vite preview` unter `/electrolab/` in Headless-Chrome geladen: JavaScript, CSS und Favicon jeweils HTTP 200, keine JavaScript-Seitenfehler, Aufgabenwechsel und Lösungsabruf erfolgreich. `dist/` enthält keine `src/`- oder `tests/`-Verzeichnisse.
+- Anschliessend wurde der normale Build für `/` wiederhergestellt. Der lokale Entwicklungsserver läuft weiterhin unter `http://127.0.0.1:5173/`.
+
+Noch nicht ausgeführt: ein tatsächlicher Ubuntu-24.04-Workflowlauf auf GitHub, Pages-Artefaktübertragung, OIDC-/Umgebungsfreigabe und öffentliche Seitenauslieferung. Diese Prüfungen gehören zur späteren manuellen Veröffentlichung und wurden nicht durch lokale Erfolge als erledigt markiert.

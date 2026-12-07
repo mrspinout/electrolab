@@ -22,7 +22,7 @@ test('normal entry point loads the application', async ({ page, browser }) => {
   await expect(page).toHaveTitle('ElectroLab – Elektrotechnik üben');
   await expect(page.getByRole('heading', { level: 1 })).not.toBeEmpty();
   await expect(page.getByRole('radio')).toHaveCount(4);
-  console.info(`Browser regression: Chrome ${browser.version()}`);
+  console.info(`Browser regression: ${browser.browserType().name()} ${browser.version()}`);
 });
 
 test('choice answers support invalid, incorrect, correct, explanation and a fresh task', async ({ page }) => {

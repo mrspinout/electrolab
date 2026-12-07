@@ -140,7 +140,7 @@ SVG mit rechteckigen, IEC-orientierten Widerständen und der vereinbarten schuli
 
 ## 6. Technische Architektur
 
-TypeScript, Vite, HTML/CSS, SVG; Vitest für fachliche Tests, ergänzend Playwright für wenige repräsentative Browser-Regressionen mit installiertem Google Chrome. Playwright ist ausschliesslich eine Entwicklungsabhängigkeit. Kein zusätzliches UI-Framework, Backend oder Game-Engine im MVP.
+TypeScript, Vite, HTML/CSS, SVG; Vitest für fachliche Tests, ergänzend Playwright für wenige repräsentative Browser-Regressionen mit lokal installiertem Google Chrome bzw. Playwrights Chromium Headless Shell in CI. Playwright und die Node-Typdefinitionen für die Testkonfiguration sind ausschliesslich Entwicklungsabhängigkeiten. Kein zusätzliches UI-Framework, Backend oder Game-Engine im MVP.
 
 Vorgeschlagene Struktur (anpassbar, wenn die Modulgrenzen erhalten bleiben):
 
@@ -219,6 +219,8 @@ Generatorprüfungen verwenden zusätzlich die ganzzahligen Beispiele aus Abschni
 - [ ] Ergänzende Prüfung auf echten Mobilgeräten, weiteren Browsern und mit Screenreader; vollständiger manueller Tastaturdurchlauf aller Bedienelemente.
 - [x] `npm test`, strikte TypeScript-Prüfung und Produktions-Build sind erfolgreich; vorhandene und ergänzte Tests werden gemeinsam ausgeführt.
 - [x] Keine Anmeldung, keine personenbezogenen Daten, keine externen Laufzeitdienste notwendig.
+- [x] Ein ausschliesslich manuell startbarer GitHub-Actions-Workflow für ausgewählte stabile Release-Tags ist vorbereitet. Er verlangt reproduzierbare Installation, Modul-/Browsertests, strikte Typprüfung und Build, veröffentlicht ausschliesslich `dist/` und setzt den Pages-Basispfad nur für den Release-Build. Ablauf und Einrichtung stehen in [Veröffentlichung](DEPLOYMENT.md).
+- [ ] Erster tatsächlicher Linux-Workflowlauf, GitHub-Pages-Deployment und Prüfung der öffentlichen Projekt-URL. Die lokale Vorbereitung löst keine Veröffentlichung aus.
 
 ## 8. Umsetzung in Etappen
 
@@ -236,8 +238,8 @@ Jede Etappe soll einen überprüfbaren Zwischenstand liefern. Insbesondere die E
 - Aufgabenangebote über die Varianten aus Abschnitt 2.1 hinaus; nicht serien-/parallelreduzierbare Netzwerke, weitere Quellen und Bauelemente; Knotenanalyse, sofern sinnvoll.
 - Vertiefte Verständnis-, Prognose-, Diagnose- und Transferaufgaben über die einfachen Grundwissensfragen hinaus, z. B. begründete Aussagen zu Auswirkungen von Schaltungsänderungen; interaktive Messungen und Fehlerdiagnose.
 - Kompetenzbasierte Levels, adaptive Aufgaben, praxisnahe Missionen, Spielstand und gegebenenfalls Phaser oder eine andere Spieloberfläche.
-- GitHub-Pages-Deployment, bei Bedarf später Internationalisierung. Keine Veröffentlichung ohne Freigabe.
+- Weitere Hostingoptionen und bei Bedarf Internationalisierung. GitHub Pages ist als manuell ausgelöstes Release-Ziel vereinbart; keine Veröffentlichung ohne ausdrücklichen Auftrag.
 
 ## 10. Offene Entscheidungen
 
-Vor der breiteren Nutzung sind insbesondere zu klären: konkrete curriculare Zuordnung und Lernziele, erweiterte Aufgabenpools und spätere Schwierigkeitsprofile, Notation und Rundungspraxis dieser späteren Profile, Lizenzierung sowie Hosting. Die abschliessende fachliche, didaktische und gestalterische Beurteilung erfolgt an der lokalen Vorschau; verbleibende Browserprüfungen sind im Prüfprotokoll ausgewiesen. Das Einstiegsprofil und die übrigen Muss-Anforderungen gelten bis zu einer ausdrücklich vereinbarten Änderung.
+Für spätere Erweiterungen bleiben insbesondere konkrete curriculare Zuordnung und Lernziele, erweiterte Aufgabenpools und Schwierigkeitsprofile, deren Notation und Rundungspraxis sowie Lizenzierung zu klären. Der geprüfte MVP ist als v0.1.0 freigegeben; GitHub Pages ist als Veröffentlichungsweg vereinbart. Der erste tatsächliche Deployment-Lauf und die Prüfung der öffentlichen Seite stehen noch aus. Weitere Grenzen der Browserprüfung sind im Prüfprotokoll ausgewiesen. Die beiden Profile und die übrigen Muss-Anforderungen gelten bis zu einer ausdrücklich vereinbarten Änderung.

@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { env } from 'node:process';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -11,8 +12,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4174',
     browserName: 'chromium',
-    // Use installed Chrome: no separate browser download or personal browser profile.
-    channel: 'chrome',
+    // CI installs Playwright's matching headless shell; local Chrome stays unchanged.
+    channel: env.CI ? undefined : 'chrome',
     headless: true,
     viewport: { width: 1280, height: 900 },
     screenshot: 'only-on-failure',

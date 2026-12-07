@@ -37,7 +37,7 @@ Automatisierte Modultests einmalig ausführen:
 npm test
 ```
 
-Für die Browser-Regressionstests muss Google Chrome installiert sein. Playwright verwendet dafür ein separates, temporäres Browserprofil; ein zusätzlicher Browserdownload ist nicht erforderlich.
+Für die lokalen Browser-Regressionstests muss Google Chrome installiert sein. Playwright verwendet dafür ein separates, temporäres Browserprofil; ein zusätzlicher Browserdownload ist lokal nicht erforderlich. In CI wird stattdessen Playwrights passender Chromium Headless Shell installiert.
 
 ```sh
 npm run test:e2e
@@ -61,7 +61,7 @@ Wählen Sie eine Antwort aus oder geben Sie den Zahlenwert in der angezeigten Ei
 
 Auf schmalen Bildschirmen stehen die Kategorien untereinander. Das Schaltbild bleibt zur Erhaltung der Lesbarkeit horizontal verschiebbar: per Tastatur mit Tab fokussieren und mit Links-/Rechtspfeil bewegen. Lösungen erscheinen in einem eigenen Bereich unterhalb von Schaltbild und Antwortfeld. Alle Eingaben und Schaltflächen sind mit der Tastatur erreichbar; die Übungsfunktion speichert keine Antworten über die laufende Sitzung hinaus.
 
-Die Web-App kann als statische Website bereitgestellt werden. Eine Veröffentlichung setzt die Freigabe des Projektverantwortlichen voraus.
+Die Web-App kann als statische Website bereitgestellt werden. Der [Veröffentlichungsprozess für GitHub Pages](docs/DEPLOYMENT.md) beschreibt die einmalige Einrichtung und das ausschliesslich manuelle Deployment eines freigegebenen Git-Tags.
 
 ## Projektdokumentation
 
@@ -70,5 +70,6 @@ Die Web-App kann als statische Website bereitgestellt werden. Eine Veröffentlic
 - [Engine-Schnittstelle](docs/ENGINE.md): Schaltungsmodell, Berechnungsaufruf, Vorzeichen und Fehlerbehandlung.
 - [Aufgaben und Bewertung](docs/TASKS.md): Datenmodell, reproduzierbare Generierung, Übungsprofile und Antwortbewertung.
 - [SVG-Renderer und Oberfläche](docs/RENDERER.md): Vorlagen, Schnittstellen und Zusammenspiel der Module.
+- [Veröffentlichung](docs/DEPLOYMENT.md): GitHub Pages, manuelle Release-Workflows, Versionen und erneutes Deployment früherer Fassungen.
 
 Dieses README beschreibt die langfristige Ausrichtung sowie Einrichtung und Nutzung. Kurzfristige Entwicklungsstände und erledigte Arbeitsschritte gehören nicht hierher; bei Bedarf kann dafür eine separate `ROADMAP.md` eingeführt werden.
