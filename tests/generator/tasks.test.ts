@@ -32,6 +32,8 @@ function calculateStep(task: NumericTask): number {
     case 'equal-parallel-resistance':
       expect(inputs.every((input) => input.value === a)).toBe(true);
       return a / inputs.length;
+    case 'series-current': case 'parallel-voltage': return a;
+    case 'voltage-difference': return a - b;
   }
 }
 

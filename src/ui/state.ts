@@ -2,7 +2,12 @@ import { generateTask } from '../generator';
 import type { RandomSource } from '../generator';
 import { assessAnswer } from '../assessment';
 import type { AssessmentResult } from '../assessment';
-import type { LearnerAnswer, Task, TaskCategory, Topology } from '../tasks';
+import type { LearnerAnswer, PracticeProfile, Task, TaskCategory, Topology } from '../tasks';
+
+export const profileChoices = [
+  { id: 'entry', label: 'Grundlagen festigen', detail: 'Benötigte Hilfsgrössen sind gegeben. Wenden Sie eine Grundbeziehung an.' },
+  { id: 'analysis', label: 'Schaltungen analysieren', detail: 'Bestimmen Sie die benötigten Zwischengrössen selbstständig.' },
+] as const;
 
 export const topologyChoices = [
   { id: 'single-1', label: 'Einzelwiderstand', topology: 'single', resistorCount: 1 },
@@ -20,6 +25,7 @@ export type TopologyChoice = 'random' | typeof topologyChoices[number]['id'];
 export interface PracticeState {
   readonly category: TaskCategory;
   readonly topology: TopologyChoice;
+  readonly profile: PracticeProfile;
   readonly task: Task | null;
   readonly answer: LearnerAnswer | null;
   readonly feedback: AssessmentResult | null;
@@ -27,7 +33,7 @@ export interface PracticeState {
   readonly error: string | null;
 }
 export function initialState(): PracticeState {
-  return { category: 'knowledge', topology: 'random', task: null, answer: null, feedback: null, solutionVisible: false, error: null };
+  return { category: 'knowledge', topology: 'random', profile: 'entry', task: null, answer: null, feedback: null, solutionVisible: false, error: null };
 }
 export function nextTask(state: PracticeState, random: RandomSource): PracticeState {
   const reset: PracticeState = { ...state, task: null, answer: null, feedback: null, solutionVisible: false, error: null };
@@ -40,7 +46,7 @@ export function nextTask(state: PracticeState, random: RandomSource): PracticeSt
     } else choice = topologyChoices.find((item) => item.id === state.topology);
   }
   const result = generateTask({
-    profile: 'entry', category: state.category, previousTaskId: state.task?.learner.id,
+    profile: state.category === 'circuit-calculation' ? state.profile : 'entry', category: state.category, previousTaskId: state.task?.learner.id,
     ...(choice ? { topology: choice.topology, resistorCount: choice.resistorCount } : {}),
   }, random);
   if (!result.ok) return { ...reset, error: 'Die Aufgabe konnte nicht erstellt werden. Versuchen Sie es erneut.' };
@@ -52,6 +58,9 @@ export function chooseCategory(state: PracticeState, category: TaskCategory, ran
 }
 export function chooseTopology(state: PracticeState, topology: TopologyChoice, random: RandomSource): PracticeState {
   return nextTask({ ...state, topology }, random);
+}
+export function chooseProfile(state: PracticeState, profile: PracticeProfile, random: RandomSource): PracticeState {
+  return nextTask({ ...state, profile }, random);
 }
 export function changeAnswer(state: PracticeState, answer: LearnerAnswer): PracticeState {
   return { ...state, answer, feedback: null };

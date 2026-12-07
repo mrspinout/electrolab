@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { getSolution } from '../../src/assessment';
-import { escapeHtml, feedbackText, formatValue, measurementText, presentSolution, quantityLabel } from '../../src/ui/format';
+import { escapeHtml, feedbackText, formatValue, measurementText, notationMarkup, presentSolution, quantityLabel } from '../../src/ui/format';
 import { allTasks } from '../generator/helpers';
 
 test.each(allTasks)('solution presentation uses stored formulas, operands and result: $learner.id', (task) => {
@@ -20,7 +20,10 @@ test('numbers, quantity contexts and untrusted labels are formatted safely', () 
   expect(formatValue(1.5)).toBe('1.5');
   expect(quantityLabel({ quantity: 'resistance' }, 'circuit-calculation')).toBe('R_ges');
   expect(quantityLabel({ quantity: 'voltage' }, 'basic-calculation')).toBe('U');
-  expect(quantityLabel({ quantity: 'current', componentId: 'R2' }, 'circuit-calculation')).toBe('I(R2)');
+  expect(quantityLabel({ quantity: 'current', componentId: 'R2' }, 'circuit-calculation')).toBe('I_2');
+  expect(notationMarkup('U_2,3 = U − U_1')).toBe('<i>U</i><sub>2,3</sub> = U − <i>U</i><sub>1</sub>');
+  expect(notationMarkup('R_ges und Widerstand R3')).toBe('<i>R</i><sub>ges</sub> und Widerstand R<sub>3</sub>');
+  expect(notationMarkup('<script>U_2</script>')).toBe('&lt;script&gt;<i>U</i><sub>2</sub>&lt;/script&gt;');
   expect(escapeHtml('<img src="x" onerror="bad()">')).toBe('&lt;img src=&quot;x&quot; onerror=&quot;bad()&quot;&gt;');
 });
 

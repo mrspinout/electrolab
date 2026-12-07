@@ -74,16 +74,16 @@ Bei Schaltungsberechnungen sind alle Widerstandswerte und die Quellenspannung ge
 | Parallelschaltung | R_ges, I_ges, I_i, P_i, P_ges |
 | Beide einfachen gemischten Formen | R_ges, I_ges, I_i, P_i, P_ges; U_i nur an Widerständen, die nicht direkt an beiden Quellenpolen liegen |
 
-Dabei bezeichnet i einen vorhandenen Widerstand. Keine trivialen Abfragen bereits sichtbarer Werte. Für das Einstiegsprofil werden bei Bedarf zusätzliche, von der Engine berechnete Zwischengrössen angegeben: z. B. R_ges für die Berechnung von I_ges oder U und I für eine Leistungsberechnung. Die gesuchte Grösse muss damit durch Anwendung einer Grundbeziehung bestimmbar sein; selbstständige Berechnungsketten werden erst mit einer späteren Schwierigkeitsdimension eingeführt.
+Dabei bezeichnet i einen vorhandenen Widerstand. Keine trivialen Abfragen bereits sichtbarer Werte. Für «Grundlagen festigen» (`entry`) werden bei Bedarf zusätzliche, von der Engine berechnete Zwischengrössen angegeben: z. B. R_ges für die Berechnung von I_ges oder U und I für eine Leistungsberechnung. Die gesuchte Grösse muss damit durch Anwendung einer Grundbeziehung bestimmbar sein. «Schaltungen analysieren» (`analysis`) verwendet denselben Schaltungs- und Zielgrössenpool ohne vorgegebene Hilfsgrössen. Die benötigten Zwischenwerte werden selbstständig hergeleitet; der auf Abruf verfügbare Lösungsweg enthält alle dafür erforderlichen Beziehungen und Ergebnisse. Einfache Aufgaben können auch dort mit einer Beziehung lösbar sein.
 
-Die Vollständigkeit der Hilfsangaben ist eine Eigenschaft des Einstiegsprofils, keine Vorgabe des allgemeinen Aufgabenmodells. Dieses erlaubt eine beliebige Folge von Lösungsschritten, deren Eingänge auch aus vorherigen Schritten stammen dürfen. Kategorie und Antwortformat sind getrennt, sodass später Verständnis-, Prognose-, Diagnose- und Transferaufgaben ergänzt werden können. Eine spätere Kategorie muss nicht auf Zahlenantworten beschränkt sein. Schaltungsaufgaben mit unbekannten Modellparametern bleiben eine Erweiterung.
+Die Vollständigkeit der Hilfsangaben ist eine Eigenschaft des Einstiegsprofils, keine Vorgabe des allgemeinen Aufgabenmodells. Dieses erlaubt eine beliebige Folge von Lösungsschritten, deren Eingänge auch aus vorherigen Schritten stammen dürfen. Teilgruppen dürfen in Lösungsschritten ausdrücklich referenziert werden. Kategorie und Antwortformat sind getrennt, sodass später Verständnis-, Prognose-, Diagnose- und Transferaufgaben ergänzt werden können. Eine spätere Kategorie muss nicht auf Zahlenantworten beschränkt sein. Schaltungsaufgaben mit unbekannten Modellparametern bleiben eine Erweiterung.
 
 ## 3. Aufgabengenerator und Antwortbewertung
 
 Der Generator wählt aus einem endlichen Katalog freigegebener Varianten. Alle numerischen Referenzen und zusätzlich angegebenen berechneten Hilfsgrössen stammen aus der öffentlichen Engine-Schnittstelle, auch bei Grundberechnungen. Widerstandsparameter sind gegebene Werte des validierten Modells. Es gibt keine zweite numerische Lösungsimplementierung im Generator oder in der UI und keinen Zugriff auf private Reduktionsbäume. Grundwissensfragen stammen aus einem fachlich geprüften Katalog mit eindeutigen Antwortschlüsseln; dafür ist kein Schaltungsmodell nötig.
 
-- Das Einstiegsprofil muss konsequent ohne Taschenrechner lösbar sein. Verwende einen kuratierten Pool gezielt abgestimmter Zahlenkombinationen statt unabhängig gezogener Spannungen und Widerstände. Im implementierten Profil sind die elektrischen Werte positiv, höchstens 100 SI-Einheiten gross und ganzzahlig oder halbzahlig. Prüfe auch die nötigen arithmetischen Zwischenwerte: Für zwei Parallelwiderstände kann die Produkt-/Summenformel verwendet werden; bei drei bis vier Parallelwiderständen nutzt das Profil gleiche Widerstandswerte und R_ges = R / n. Keine periodischen Resultate und kein erforderlicher Rundungsschritt. Diese Grenzen gelten nicht für die Engine oder das allgemeine Aufgabenmodell.
-- Verwende im Einstiegsprofil ausschliesslich V, A, Ω und W, auch in Schaltbildern und Lösungswegen. Keine Massvorsätze und keine Einheitenumrechnung durch die Lernenden.
+- Beide Profile müssen konsequent ohne Taschenrechner lösbar sein. Verwende einen kuratierten Pool gezielt abgestimmter Zahlenkombinationen statt unabhängig gezogener Spannungen und Widerstände. Die elektrischen Werte sind positiv, höchstens 100 SI-Einheiten gross und ganzzahlig oder halbzahlig. Prüfe auch die nötigen arithmetischen Zwischenwerte: Für zwei Parallelwiderstände wird die Produkt-/Summenformel verwendet; bei drei bis vier Parallelwiderständen nutzt der Pool gleiche Widerstandswerte und R_ges = R / n. Keine periodischen Resultate und kein erforderlicher Rundungsschritt. Diese Grenzen gelten nicht für die Engine oder das allgemeine Aufgabenmodell.
+- Verwende in beiden Profilen ausschliesslich V, A, Ω und W, auch in Schaltbildern und Lösungswegen. Keine Massvorsätze und keine Einheitenumrechnung durch die Lernenden.
 - Variiere Aufgabeninhalte, gesuchte Grössen und geeignete Zahlenkombinationen. Keine unmittelbar identische Folgeaufgabe, sofern der konfigurierte Pool Alternativen bietet. Auswahlfragen dürfen nicht allein über die Position der richtigen Antwort lösbar sein.
 - Aufgaben werden mit einer injizierten Zufallsquelle erzeugt; eine Seed-Hilfsfunktion ermöglicht reproduzierbare Folgen. Gleicher Seed, gleiche Filter, gleicher Poolstand und gleiche Aufrufreihenfolge erzeugen dieselben Aufgaben einschliesslich Antwortreihenfolge. Auswahlantworten werden mit Fisher-Yates gemischt. Es gibt keine versteckte Zufallsquelle und keine unbegrenzten Suchschleifen.
 - Aufgaben sind eigenständige typisierte Datenobjekte mit getrennten Lernenden- und Bewertungsbereichen. `getTaskView` gibt ausschliesslich die Lernendenansicht zurück. Referenzwert, Antwortschlüssel, Provenienz und Lösungen bleiben im Bewertungsbereich. Grundberechnungen enthalten dort das vollständige Modell; nur bei Schaltungsberechnungen mit gegebenen Modellparametern ist es auch in der Lernendenansicht vorhanden. Aufgabenstellung und sichtbare Angaben dürfen weder die Zielgrösse noch versehentliche Formel- oder Ergebnishinweise enthalten. Grafische Layoutinformationen gehören nicht zum Aufgabenmodell.
@@ -96,11 +96,11 @@ Beispiele geeigneter Kombinationen für Schaltungsberechnungen (idealisierte Rec
 | Serie | 12 V; R1 = 2 Ω; R2 = 4 Ω | R_ges = 6 Ω; I_ges = 2 A; U1 = 4 V; U2 = 8 V; P1 = 8 W; P2 = 16 W; P_ges = 24 W |
 | Parallel | 12 V; R1 = 3 Ω; R2 = 6 Ω | R_ges = 2 Ω; I1 = 4 A; I2 = 2 A; I_ges = 6 A; P1 = 48 W; P2 = 24 W; P_ges = 72 W |
 
-Die Wahl einfacher Zahlen ersetzt nicht die Begrenzung der Rechenschritte nach Abschnitt 2.3. Auch bei den zusätzlichen Generatorvorlagen gilt das Einstiegsprofil.
+Die Wahl einfacher Zahlen ersetzt nicht die Profilregeln nach Abschnitt 2.3: eine selbstständig anzuwendende Grundbeziehung mit Hilfsangaben im Einstieg, bei Bedarf mehrere Beziehungen ohne Hilfsangaben im Analyseprofil.
 
 ### Spätere Schwierigkeitsdimensionen
 
-Arithmetischer Anspruch, Massvorsätze/Einheitenumrechnung, Schaltungskomplexität (Topologie und Widerstandsanzahl), Rechenaufwand, Hilfestellungen und kognitiver Anspruch sind grundsätzlich unabhängige Dimensionen. Auch Zielgrösse und Antwortformat sollen unabhängig wählbar bleiben, soweit fachlich sinnvoll. Eine komplexere Schaltung erfordert nicht automatisch schwierigere Zahlen, weniger Hilfe oder einen höheren kognitiven Anspruch. Diese Eigenschaften gehören zu Aufgabengenerierung und Präsentation, nicht zum Solver. Im MVP genügt das schlanke Einstiegsprofil; ein allgemeines Schwierigkeitsregelwerk wird noch nicht implementiert.
+Arithmetischer Anspruch, Massvorsätze/Einheitenumrechnung, Schaltungskomplexität (Topologie und Widerstandsanzahl), Rechenaufwand, Hilfestellungen und kognitiver Anspruch sind grundsätzlich unabhängige Dimensionen. Auch Zielgrösse und Antwortformat sollen unabhängig wählbar bleiben, soweit fachlich sinnvoll. Eine komplexere Schaltung erfordert nicht automatisch schwierigere Zahlen, weniger Hilfe oder einen höheren kognitiven Anspruch. Diese Eigenschaften gehören zu Aufgabengenerierung und Präsentation, nicht zum Solver. Die beiden Schaltungsprofile unterscheiden Hilfestellungen und notwendigen Rechenaufwand bei gleichem Zahlenpool. Ein allgemeines Schwierigkeitsregelwerk wird nicht implementiert.
 
 ### Einheiten und Toleranz
 
@@ -114,21 +114,24 @@ Akzeptiere Dezimalpunkt und Dezimalkomma sowie ein optionales Vorzeichen. Die ge
 
 Eine responsive HTML/CSS-Seite, desktoporientiert, auch auf kleineren Bildschirmen nutzbar. Keine Anmeldung und keine Serverkommunikation für die Übungsfunktion.
 
-1. Eine der drei Aufgabenkategorien wählen: Grundwissen, Grundberechnungen oder Schaltungsberechnungen. Nur für Schaltungsberechnungen zusätzlich eine konkrete Kombination aus Topologie und Anzahl oder «Zufall» wählen. «Zufall» bezeichnet die zufällige Auswahl und ist von einer gemischten Widerstandsschaltung zu unterscheiden.
+1. Eine der drei Aufgabenkategorien wählen: Grundwissen, Grundberechnungen oder Schaltungsberechnungen. Nur für Schaltungsberechnungen zusätzlich eine konkrete Kombination aus Topologie und Anzahl oder «Zufall» sowie «Grundlagen festigen» oder «Schaltungen analysieren» wählen. «Zufall» bezeichnet die zufällige Auswahl und ist von einer gemischten Widerstandsschaltung zu unterscheiden.
 2. Aufgabe mit klarer Fragestellung und gegebenen Informationen anzeigen; bei Schaltungsberechnungen mit Schaltbild, bei Auswahlfragen mit Antwortoptionen.
 3. Zahlenwert mit sichtbarer Einheit eingeben oder genau eine Antwortoption auswählen; Antwort per Button und bei Zahlenaufgaben auch mit Enter prüfen.
 4. Sachliche Rückmeldung: korrekt, noch nicht korrekt oder ungültige Eingabe. Erneute Versuche ermöglichen.
-5. Auf Abruf einen kurzen, fachlich nachvollziehbaren Lösungsweg mit Formel, eingesetzten Werten und Ergebnis bzw. eine Begründung der korrekten Auswahl anzeigen. Nutze die in der Aufgabe gegebenen Informationen; keine verdeckten Berechnungsschritte und keine Vermutung über den tatsächlichen Lösungsweg des Lernenden.
-6. Neue Aufgabe erzeugen und vorherige Eingaben, Lösung und Rückmeldungen zurücksetzen.
+5. Auf Abruf einen vollständigen, fachlich nachvollziehbaren Lösungsweg mit Formeln, eingesetzten Werten und Ergebnissen bzw. eine Begründung der korrekten Auswahl anzeigen. Der Bereich liegt unterhalb des gesamten Arbeitsbereichs und ausserhalb der schmalen Antwortspalte. Die logische Schrittfolge bleibt erhalten; das Öffnen verändert weder Schaltbild noch Antwortspalte und verschiebt den Fokus nicht. Jeder Operand muss gegeben oder zuvor hergeleitet sein. Keine verdeckten Berechnungsschritte und keine Vermutung über den tatsächlichen Lösungsweg des Lernenden.
+6. Neue Aufgabe erzeugen und vorherige Eingaben, Lösung und Rückmeldungen zurücksetzen. Dasselbe gilt bei Kategorie-, Topologie- und Profilwechsel.
 
-Gestaltung: ruhig, reduziert, modern, gut lesbar; klare visuelle Hierarchie und ausreichender Kontrast. Feedback darf nicht allein durch Farbe codiert sein. Eingabefeld, Antwortauswahl und Schaltflächen sind per Tastatur bedienbar. Keine Punkte, Level, Animationen oder Fortschrittsspeicherung im MVP.
+Gestaltung: ruhig, reduziert, modern, gut lesbar; klare visuelle Hierarchie und ausreichender Kontrast. Feedback darf nicht allein durch Farbe codiert sein. Eingabefeld, Antwortauswahl und Schaltflächen sind per Tastatur bedienbar. Auswahloptionen enthalten nur das Bedienelement und den Antwortinhalt, keine zusätzlichen Buchstaben. Teil- und Gesamtgrössen werden mit typografisch tiefgestellten Indizes dargestellt, konsistent in Frage, Angaben, Antwortfeld und Lösungsweg. Keine Punkte, Level, Animationen oder Fortschrittsspeicherung im MVP.
+
+Bei kleinen Bildschirmbreiten, insbesondere 320 und 390 Pixeln, bleiben Kategorienamen ungeteilt und ohne Überlauf lesbar. Die Schaltbildfläche muss per Tab erreichbar und mit Links-/Rechtspfeil horizontal verschiebbar sein; Tab verlässt den Bereich regulär. Die Mindestbreite der Schaltbilder bleibt zugunsten lesbarer Beschriftungen erhalten.
 
 ## 5. Schaltungsdarstellung
 
-SVG mit europäisch üblichen, IEC-orientierten Schaltzeichen, insbesondere rechteckigen Widerständen, erkennbarer Gleichspannungsquelle mit Polarität, orthogonalen Leitungen und eindeutigen Knotenpunkten.
+SVG mit rechteckigen, IEC-orientierten Widerständen und der vereinbarten schulischen Quellenkonvention: Quadrat mit G und darunter dem Gleichstromzeichen (durchgezogene Linie über unterbrochener Linie). Die Quelle trägt sichtbar G1 und eindeutige Polaritätszeichen; ihre interne Komponenten-ID V1 bleibt erhalten. Diese Darstellung ist keine Behauptung vollständiger IEC-Normkonformität. Leitungen sind orthogonal, Verbindungspunkte eindeutig.
 
 - Jeder Widerstand trägt seine eindeutige Bezeichnung und den gegebenen Wert, die Quelle ihre Spannung.
 - Verbindungen, Knoten und Komponenten müssen mit dem Schaltungsmodell übereinstimmen. Keine versehentlichen Kurzschlüsse durch grafische Leitungsführung oder irreführende Kreuzungen.
+- Parallele Zweige stehen senkrecht zwischen gemeinsamen oberen und unteren Verbindungsleitungen. Vermeide unnötige Versätze, Schleifen und Richtungswechsel; gemischte Formen verwenden dieselbe klare Zweiganordnung.
 - Für die wenigen unterstützten Topologien sind feste Layoutvorlagen zulässig. Eine automatische Layout-Engine ist nicht erforderlich.
 - Die Vorlagen werden aus tatsächlichen Anschlüssen erkannt, nicht aus Bauteilnamen oder Array-Reihenfolgen. Layoutdaten enthalten geordnete Komponentenanschlüsse, Leiterzüge und Knotenpositionen getrennt vom elektrischen Modell. Reihenabstand und Zweigspanne sind parametrierbar.
 - Stabile Komponenten- und Knotenkennungen im SVG bereiten spätere Hervorhebungen, Pfeile und Interaktionen vor. Diese Funktionen gehören noch nicht zum MVP.
@@ -137,7 +140,7 @@ SVG mit europäisch üblichen, IEC-orientierten Schaltzeichen, insbesondere rech
 
 ## 6. Technische Architektur
 
-TypeScript, Vite, HTML/CSS, SVG; Vitest für automatisierte Tests. Kein zusätzliches UI-Framework, Backend oder Game-Engine im MVP.
+TypeScript, Vite, HTML/CSS, SVG; Vitest für fachliche Tests, ergänzend Playwright für wenige repräsentative Browser-Regressionen mit installiertem Google Chrome. Playwright ist ausschliesslich eine Entwicklungsabhängigkeit. Kein zusätzliches UI-Framework, Backend oder Game-Engine im MVP.
 
 Vorgeschlagene Struktur (anpassbar, wenn die Modulgrenzen erhalten bleiben):
 
@@ -205,10 +208,15 @@ Generatorprüfungen verwenden zusätzlich die ganzzahligen Beispiele aus Abschni
 - [x] Generatorregeln beschränken den Solver nicht. Das allgemeine Aufgabenmodell erlaubt mehrstufige Lösungswege ohne vorgegebene Hilfsgrössen; unabhängige Schwierigkeitsdimensionen sind dokumentiert, ohne ein allgemeines Regelwerk zu implementieren.
 - [x] Numerische Antwortbewertung akzeptiert korrekte gerundete und genauere Eingaben sowie Dezimalpunkt/-komma; Toleranzgrenzen und ungültige Eingaben sind getestet. Auswahlbewertung unterscheidet richtige, falsche, fehlende und unbekannte Antwort-IDs.
 - [x] Erklärungen und strukturierte Lösungsschritte stimmen mit Angaben, Einheiten und Engine-Ergebnissen überein und sind von der Lernendenansicht getrennt.
-- [x] Darstellung der Lösungen nur auf Abruf sowie Formatierung der Lösungsschritte sind für Auswahl und Zahlenantworten im Browser geprüft.
+- [x] Beide Schaltungsprofile decken sämtliche 180 Zielvarianten ab. Im Analyseprofil sind nur Modellparameter sichtbar; vollständige Lösungsabhängigkeiten, Kopfrechentauglichkeit aller Schritte und mehrstufige Referenzwege beider gemischter Formen sind automatisiert geprüft.
+- [x] G1-Schulkonvention, tiefe Indizes, Auswahlantworten ohne zusätzliche Buchstaben und vollständige Rücksetzung beim Profilwechsel sind umgesetzt. Die interne Quellen-ID und Engine bleiben unverändert.
+- [x] Lösungen werden nur auf Abruf eingebettet. Die Formatierung aller gespeicherten Schritte beider Profile ist automatisiert geprüft; die aktuelle visuelle Nachprüfung ist separat ausgewiesen.
 - [x] Geometrische Konnektivität sämtlicher Generatorvorlagen, umgekehrte Anschlüsse/Quellenpolarität und Namenswechsel sind automatisiert geprüft. Keine Leiterkreuzung verbindet versehentlich unterschiedliche Knoten. Nur gegebene Modellparameter werden beschriftet.
 - [x] Zustandswechsel und Rücksetzungen sind automatisiert geprüft; Kategorienwechsel, erneute Versuche und numerische Eingabe mit Enter wurden zusätzlich im Browser bedient.
-- [ ] Vollständige visuelle Schlussabnahme aller korrigierten Vorlagen, mobile Ansicht und durchgehende Tastaturprüfung aller Bedienelemente. Die eingeschränkte Browserprüfung ist im [Prüfprotokoll](MVP-VERIFICATION.md) dokumentiert.
+- [x] Acht Browser-Regressionstests prüfen Auswahl-/Zahlenantworten, Enter, Lösungsabruf, Profil-/Topologie-/Kategorienwechsel und Rücksetzung. Ein neunstufiger Lösungsweg steht unter dem gesamten Arbeitsbereich, ohne Schaltbild oder Antwortfeld beim Öffnen zu verschieben.
+- [x] Ansichten bei 320 und 390 Pixeln haben ungeteilte Kategorienamen und keinen horizontalen Seitenüberlauf. Der fokussierbare Schaltbildbereich scrollt per Pfeiltasten, Tab führt zum Antwortfeld weiter. Schaltbild-Mindestbreiten bleiben erhalten.
+- [x] Browser-Screenshots aller neun Vorlagen, der mobilen Ansichten und des langen Desktop-Lösungswegs wurden visuell geprüft; Umfang und Umgebung stehen im [Prüfprotokoll](MVP-VERIFICATION.md).
+- [ ] Ergänzende Prüfung auf echten Mobilgeräten, weiteren Browsern und mit Screenreader; vollständiger manueller Tastaturdurchlauf aller Bedienelemente.
 - [x] `npm test`, strikte TypeScript-Prüfung und Produktions-Build sind erfolgreich; vorhandene und ergänzte Tests werden gemeinsam ausgeführt.
 - [x] Keine Anmeldung, keine personenbezogenen Daten, keine externen Laufzeitdienste notwendig.
 

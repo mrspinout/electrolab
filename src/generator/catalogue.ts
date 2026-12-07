@@ -70,7 +70,7 @@ export const knowledgeCatalogue: readonly KnowledgeEntry[] = [
     options: [
       { id: 'same', text: 'Durch alle Widerstände fliesst derselbe Strom.' },
       { id: 'split', text: 'Der Strom teilt sich an jedem Widerstand auf.' },
-      { id: 'voltage', text: 'Alle Widerstände haben unabhängig von ihren Werten dieselbe Spannung.' },
+      { id: 'voltage', text: 'An allen Widerständen liegt unabhängig von ihren Werten dieselbe Spannung an.' },
       { id: 'sum', text: 'Der Gesamtstrom ist die Summe der Ströme durch die einzelnen Widerstände.' },
     ],
     correctOptionId: 'same', explanation: 'Die Serieschaltung hat einen gemeinsamen Strompfad. Durch alle Widerstände fliesst derselbe Strom.',

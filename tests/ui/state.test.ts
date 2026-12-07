@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { seededRandom } from '../../src/generator';
-import { changeAnswer, checkAnswer, chooseCategory, chooseTopology, initialState, nextTask, toggleSolution, topologyChoices } from '../../src/ui/state';
+import { changeAnswer, checkAnswer, chooseCategory, chooseTopology, chooseProfile, initialState, nextTask, toggleSolution, topologyChoices } from '../../src/ui/state';
 import type { PracticeState } from '../../src/ui/state';
 import { renderCircuitSvg } from '../../src/renderer';
 
@@ -58,6 +58,23 @@ test.each(topologyChoices)('selection $id integrates generator and renderer', (c
   expect(state.task.learner.topology).toBe(choice.topology);
   expect(state.task.learner.circuit.components.length).toBe(choice.resistorCount + 1);
   expect(renderCircuitSvg(state.task.learner.circuit).ok).toBe(true);
+});
+
+test.each(topologyChoices)('analysis selection $id resets state and integrates all modules', (choice) => {
+  const random = seededRandom(12);
+  const dirty = toggleSolution(checkAnswer(answered(chooseTopology({ ...initialState(), category: 'circuit-calculation' }, choice.id, random))));
+  const state = chooseProfile(dirty, 'analysis', random);
+  expect(state.profile).toBe('analysis'); expect(state.topology).toBe(choice.id);
+  expect(state.feedback).toBeNull(); expect(state.solutionVisible).toBe(false);
+  expect(state.answer).toEqual({ format: 'numeric', text: '' });
+  if (state.task?.format !== 'numeric' || !state.task.learner.circuit) throw new Error('Expected circuit.');
+  expect(state.task.learner.givens).toEqual([]);
+  expect(state.task.learner.profile).toBe('analysis');
+  expect(renderCircuitSvg(state.task.learner.circuit).ok).toBe(true);
+  expect(checkAnswer(answered(state)).feedback?.status).toBe('correct');
+  const basic = chooseCategory(state, 'basic-calculation', random);
+  expect(basic.task?.learner.category).toBe('basic-calculation');
+  expect(chooseCategory(basic, 'circuit-calculation', random).profile).toBe('analysis');
 });
 
 test('random selection can reach every topology/count combination', () => {

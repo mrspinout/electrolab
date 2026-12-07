@@ -1,6 +1,6 @@
 # ElectroLab – Prüfung des ersten Prototyps
 
-Stand: 7. Dezember 2026. Dieses Protokoll unterscheidet ausgeführte Prüfungen von noch offener visueller Abnahme.
+Stand: 7. Dezember 2026. Der aktuelle Prüfstand steht im letzten Abschnitt «Abschlussoptimierungen und Browserregressionen». Die vorherigen Abschnitte dokumentieren die ursprüngliche Integration und damalige technische Einschränkungen.
 
 ## Automatisiert
 
@@ -26,10 +26,49 @@ Google Chrome unter Windows, lokale URL `http://127.0.0.1:5173/`:
 - Die Schaltungskategorie und ihr Auswahlmenü mit allen neun Varianten sowie Zufall wurden geöffnet.
 - Eine gemischte Schaltung wurde visuell betrachtet. Dabei wurde eine ungewollte schwarze SVG-Füllfläche erkannt. Die Ursache wurde durch explizites `fill="none"` an Leiterpfaden korrigiert und automatisiert abgesichert.
 
-## Noch offen
+## Damals offene Prüfungen der ursprünglichen Integration
 
 Der direkte Browser-Tab-Zugriff war nicht verfügbar. Der Ersatz über die native Windows-Oberfläche war bei Fenstern und Auswahlmenüs instabil. Anschliessend sperrte das Computer-Use-Werkzeug weitere Zugriffe, weil die aktuelle Browser-URL unter Windows nicht zuverlässig bestimmt werden konnte. Danach wurden keine weiteren Browseraktionen oder alternativen Browsersteuerungen ausgeführt.
 
 Daher wurden die korrigierten SVGs nicht abschliessend vollständig visuell nachgeprüft. Die neun Topologie-/Anzahlkombinationen sind automatisiert geprüft, aber nicht sämtlich im Browser visuell abgenommen. Die lokale Prüfübersicht `/tests/renderer/gallery.html` steht dafür bereit. Mobile Ansicht, vollständiger Tastaturdurchlauf aller Controls, Screenreader-Verhalten und weitere Browser sind nicht praktisch geprüft.
 
 Die mathematische Engine und der Generator wurden für die Integration nicht verändert. Eine vollständige IEC-Normprüfung, Hervorhebungen, Pfeile und interaktive Bauteile sind nicht Bestandteil dieser Abnahme.
+
+## Nachprüfung der MVP-Verbesserungen vom 7. Dezember 2026
+
+Nach der praktischen Beurteilung des ersten MVP durch den Projektverantwortlichen wurden die Quellenkonvention, Leitungsführung, Fachsprache/Indizes, Auswahloptionen und das zusätzliche Analyseprofil überarbeitet.
+
+Automatisiert geprüft:
+
+- `npm test`: 1'351 Tests in 13 Testdateien erfolgreich. Separate strikte TypeScript-Prüfung (`tsc --noEmit`) und Produktions-Build (`npm run build`) erfolgreich; keine zusätzlichen Abhängigkeiten.
+- Alle 20 Zahlenfälle und neun Topologie-/Anzahlvarianten erhalten korrekte grafische Verbindungen. Die Tests rekonstruieren die Leitergeometrie einschliesslich Bauteilanschlüssen und prüfen Kurzschlüsse/Kreuzungen zwischen unterschiedlichen Knoten. Umgekehrte Anschlüsse, Quellenpolarität, ID-Wechsel und parametrierte Abstände bleiben abgedeckt.
+- Die schulische quadratische Quelle mit G/Gleichstromzeichen und sichtbarer Bezeichnung G1 ist mit unveränderter interner ID V1 abgesichert. SVG-Beschriftungen werden maskiert und Bauteilnummern tiefgestellt.
+- Alle 180 Schaltungszielvarianten sind in beiden Profilen verfügbar. Jede Analysevariante hat keine zusätzlichen sichtbaren Angaben; alle Lösungsoperanden sind gegeben oder zuvor hergeleitet. Die Rechenbeziehungen, Einheiten, Engine-Resultate und Ganz-/Halbwerte bis 100 werden geprüft, einschliesslich Produkt/Summe bei Parallelreduktion.
+- Unabhängig hergeleitete vollständige Referenzwege prüfen die Leistungsaufnahme an R3 in beiden gemischten Grundformen. Reproduzierbarkeit, korrekte/falsche/ungültige Bewertung und Reset beim Profilwechsel sind geprüft.
+- Sichere Indexformatierung und alle bisherigen Engine-, Generator-, Bewertungs- und UI-Zustandstests werden gemeinsam ausgeführt. Die Engine und Bewertungslogik bleiben unverändert.
+
+Browserprüfung dieses Änderungsstands: **nicht ausgeführt**. Der Browserzugriff meldete «The browser access host is unavailable». Bereits beim Auswählen des bestehenden ElectroLab-Chromefensters stoppte die native Computersteuerung mit «could not determine the current browser URL on Windows with enough confidence to enforce policy». Danach erfolgten keine weiteren Browseraktionen oder Umgehungsversuche. Die früheren Bedienprüfungen oben belegen deshalb keine Sichtprüfung dieses neuen Änderungsstands.
+
+Offen bleiben die visuelle Prüfung aller neuen Layouts, beider Profile und der mehrstufigen Lösungsansicht, schmale/mobile Ansicht, vollständige Tastaturbedienung und assistive Ausgabe. Die lokale Layoutgalerie bleibt unter `/tests/renderer/gallery.html` verfügbar; die Funktionsprüfung erfolgt über die normale lokale Vorschau.
+
+## Abschlussoptimierungen und Browserregressionen
+
+Nach dem erfolgreichen unabhängigen Review wurden ausschliesslich Darstellung, mobile Bedienung und die Browser-Testabdeckung optimiert. Fachlicher Pool, Engine, Generator, Bewertung, SVG-Geometrie und Aufgabenprofile wurden für diesen Auftrag nicht verändert.
+
+Aktuell ausgeführte Prüfungen:
+
+- `npm test`: 1'351 Tests in 13 Testdateien erfolgreich.
+- `npm run test:e2e`: acht Tests erfolgreich in installiertem Google Chrome **158.0.8127.38**, headless unter Windows, mit Playwright **1.65.2**. Der erfolgreiche Lauf dauerte rund elf Sekunden und beendete den eigenen Testserver anschliessend automatisch.
+- `npm run typecheck` und `npm run build`: erfolgreich; die strikte Prüfung umfasst auch Browser-Tests und Playwright-Konfiguration.
+- Auswahlantworten: fehlende und falsche Auswahl, Korrektur im selben Aufgabenobjekt, Erklärung auf Abruf und Rücksetzung durch «Neue Aufgabe».
+- Zahlenantworten: leere/falsche Eingabe, Dezimalkomma, Prüfung per Enter und Button, erneuter Versuch, Lösungsabruf und neue Aufgabe. Die Referenzfälle sind bewusst aus dem bekannten Zahlenpool gewählt.
+- Profil-, Topologie- und Kategorienwechsel löschen Eingabe, Feedback und Lösung. Im Analyseprofil fehlen weiterhin zusätzliche Hilfsangaben; eine gemischte Leistungsaufgabe zeigt neun logisch geordnete Schritte und akzeptiert 4,5 W.
+- Die lange Lösung liegt als eigener Bereich unter dem gesamten Arbeitsbereich. Bounding-Box-Prüfungen sichern ausreichende Breite und unveränderte Positionen von Schaltbild und Antwortspalte beim Öffnen. Fokus und Scrollposition bleiben im geprüften Desktopfall erhalten.
+- Bei **320 × 844** und **390 × 844** Pixeln bleiben alle Kategorienamen einzeilig und ohne Überlauf. Die Seite hat keinen horizontalen Überlauf; das Schaltbild behält seine Mindestbreite. Tab erreicht den benannten Schaltbildbereich, Rechts-/Linkspfeil verschieben dessen sichtbaren Ausschnitt, Tab führt weiter zu Antwortfeld, Prüfen und Lösungsabruf. Die native Radioauswahl per Leertaste ist ebenfalls geprüft.
+- Der reguläre Anwendungseinstieg und die Galerie mit allen neun Schaltungsvarianten wurden im Browser geladen. Die übrigen Abläufe verwenden dieselbe Anwendung mit ihrer vorhandenen injizierbaren Zufallsquelle in einer reinen Entwicklungs-Fixtur. Es gibt keine Testschalter oder zusätzliche Referenzdaten im Produkt.
+
+Tatsächlich visuell betrachtet wurden die von Chrome erzeugten Screenshots aller neun Topologien, beider kleinen Bildschirmbreiten und des neunstufigen Desktop-Lösungswegs. Quellenzeichen, Knoten, Beschriftungen, Kategorienamen und Formeldarstellung zeigten dabei keine erkennbaren Darstellungsfehler. Screenshots liegen lokal im ignorierten `test-results/`; es werden keine pixelgenauen Referenzbilder gepflegt.
+
+Die frühere Einschränkung des nativen Computer-Use-Zugangs verhinderte diese ausdrücklich beauftragten, separaten Playwright-Tests nicht. Beim ersten Lauf in der Sandbox blockierte deren Prozessbeschränkung das Beenden des eigenen Testservers. Nach gezielter Bereinigung dieses Testprozesses lief die korrigierte Suite ausserhalb der Sandbox vollständig und mit erfolgreichem automatischem Aufräumen. Die bestehende Live-Vorschau auf Port 5173 blieb erhalten; der Testserver verwendete ausschliesslich Port 4174.
+
+Verbleibende Grenzen: Die kleinen Ansichten wurden als Chrome-Viewports mit Tastatureingaben geprüft, nicht auf physischen Mobilgeräten oder mit Touch-Gesten. Firefox, Safari/WebKit, Screenreader und ein vollständiger manueller Tastaturdurchlauf aller Controls wurden nicht geprüft. Die acht Regressionen ergänzen die fachlichen Tests und die abgeschlossene unabhängige Beurteilung, ersetzen aber keine vollständige Browser-/Gerätematrix. Für den Browser-Testbefehl wird installiertes Google Chrome benötigt.

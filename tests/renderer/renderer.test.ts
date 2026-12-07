@@ -77,6 +77,19 @@ function verifyGeometry(circuit: Circuit, layout: CircuitLayout): void {
   }
 }
 
+function verifyPolarity(svg: string, layout: CircuitLayout, sourceId: string): void {
+  const placement = layout.components.find((component) => component.componentId === sourceId)!;
+  const sourceGroup = svg.split(`data-component-id="${sourceId}"`)[1].split('</g>')[0];
+  const signs = [...sourceGroup.matchAll(/<text x="([^"]+)" y="([^"]+)"[^>]*class="polarity">([^<]+)<\/text>/g)];
+  expect(signs).toHaveLength(2);
+  for (const sign of signs) {
+    const target = sign[3] === '+' ? placement.from : placement.to;
+    const opposite = target === placement.from ? placement.to : placement.from;
+    const distance = (point: Point): number => Math.hypot(Number(sign[1]) - point.x, Number(sign[2]) - point.y);
+    expect(distance(target)).toBeLessThan(distance(opposite));
+  }
+}
+
 test.each(circuitCases)('correct connectivity and readable SVG structure for $id', (data) => {
   const circuit = makeCircuit(data);
   const result = renderCircuitSvg(circuit);
@@ -87,7 +100,22 @@ test.each(circuitCases)('correct connectivity and readable SVG structure for $id
   expect(result.svg).toContain('role="img"');
   expect(result.svg).toContain('<title'); expect(result.svg).toContain('<desc');
   expect(result.svg.match(/data-component-id=/g)).toHaveLength(circuit.components.length);
-  expect(result.svg.match(/<rect /g)).toHaveLength(data.resistancesOhm.length);
+  expect(result.svg.match(/<rect /g)).toHaveLength(data.resistancesOhm.length + 1);
+  expect(result.svg).toContain('class="voltage-source"');
+  expect(result.svg).toContain('stroke-dasharray="4 4"');
+  expect(result.svg).toContain('>G<tspan baseline-shift="sub" font-size="14">1</tspan>');
+  expect(result.svg).toContain('data-component-id="V1"');
+  expect(result.svg).toContain('G1:');
+  expect(result.svg).not.toContain('>V1<');
+  verifyPolarity(result.svg, result.layout, 'V1');
+  if (data.topology === 'parallel' || data.topology === 'parallel-series') {
+    expect(result.layout.wires).toHaveLength(2);
+    for (const wire of result.layout.wires) {
+      expect(wire.points).toHaveLength(2);
+      expect(wire.points[0].y).toBe(wire.points[1].y);
+    }
+    for (const placement of result.layout.components) expect(placement.from.x).toBe(placement.to.x);
+  }
   for (const path of result.svg.matchAll(/<path[^>]+>/g)) expect(path[0]).toContain('fill="none"');
   expect(result.svg).not.toMatch(/referenceSI|powerW|currentA|<script|foreignObject/);
 });
@@ -101,9 +129,10 @@ test.each(circuitCases)('connectivity survives reversed terminals, source polari
       ...component, id: `device-${index}`, fromNodeId: nodeIds.get(component.toNodeId)!, toNodeId: nodeIds.get(component.fromNodeId)!,
     } : { ...component, id: 'supply', positiveNodeId: nodeIds.get(component.negativeNodeId)!, negativeNodeId: nodeIds.get(component.positiveNodeId)! }),
   };
-  const result = layoutCircuit(circuit);
+  const result = renderCircuitSvg(circuit);
   if (!result.ok) throw new Error(result.error.message);
   verifyGeometry(circuit, result.layout);
+  verifyPolarity(result.svg, result.layout, 'supply');
 });
 
 test.each(circuitCases)('parametrized spacing preserves geometry: $id', (data) => {

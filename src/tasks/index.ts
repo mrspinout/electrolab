@@ -10,5 +10,5 @@ export function getTaskView(task: Task): TaskView {
 export { quantityInfo, sameQuantity } from './types';
 export type {
   ChoiceContent, ChoiceTask, LearnerAnswer, Measurement, NumericContent, NumericTask,
-  Quantity, QuantityRef, Relation, SolutionStep, Target, Task, TaskCategory, TaskView, Topology, Unit,
+  Quantity, QuantityRef, Relation, SolutionStep, Target, Task, TaskCategory, TaskView, Topology, Unit, PracticeProfile,
 } from './types';

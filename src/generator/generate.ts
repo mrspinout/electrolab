@@ -1,15 +1,17 @@
 import { analyzeCircuit } from '../engine';
-import type { Circuit, CircuitSolution, EngineError } from '../engine';
+import type { EngineError } from '../engine';
 import { quantityInfo } from '../tasks';
-import type { Measurement, NumericTask, Quantity, QuantityRef, Task, TaskCategory, Topology } from '../tasks';
+import type { NumericTask, PracticeProfile, Quantity, Task, TaskCategory, Topology } from '../tasks';
 import { knowledgeCatalogue } from './catalogue';
 import type { KnowledgeEntry } from './catalogue';
 import { basicCases, basicPlans, circuitCases, circuitPlans, makeCircuit } from './templates';
 import type { CalculationPlan, NumberCase } from './templates';
 import type { RandomSource } from './random';
+import { isEntryValue, measurement, readQuantity } from './quantities';
+import { analysisSolution } from './analysis-solution';
 
 export interface GenerationRequest {
-  readonly profile: 'entry';
+  readonly profile: PracticeProfile;
   /** Omitted filters mean a random selection among matching categories/variants. */
   readonly category?: TaskCategory;
   readonly format?: Task['format'];
@@ -48,35 +50,10 @@ export const entryVariants: readonly Variant[] = [
   }))),
 ];
 
-/** Reads physical results; component resistances are givens from the validated model. */
-export function readQuantity(circuit: Circuit, result: CircuitSolution, ref: QuantityRef): number {
-  if (ref.componentId) {
-    if (ref.quantity === 'resistance') {
-      const component = circuit.components.find((item) => item.id === ref.componentId);
-      if (!component || component.kind !== 'resistor') throw new Error('Invalid internal component reference.');
-      return component.resistanceOhm;
-    }
-    const point = result.components[ref.componentId];
-    return ref.quantity === 'voltage' ? point.voltageV : ref.quantity === 'current' ? point.currentA : point.powerW;
-  }
-  switch (ref.quantity) {
-    case 'voltage': return result.components.V1.voltageV;
-    case 'current': return result.totalCurrentA;
-    case 'resistance': return result.equivalentResistanceOhm;
-    case 'power': return result.totalPowerW;
-  }
-}
+export const analysisVariants = entryVariants.filter((variant) => variant.category === 'circuit-calculation')
+  .map((variant) => ({ ...variant, id: variant.id.replace('entry-v1', 'analysis-v1') }));
 
-function isEntryValue(value: number): boolean {
-  return Number.isFinite(value) && value > 0 && value <= 100 && Math.abs(value * 2 - Math.round(value * 2)) <= 1e-10;
-}
-
-function measurement(ref: QuantityRef, value: number): Measurement {
-  // Presentation only: remove numerical noise from prevalidated whole/half values.
-  return { ...ref, value: Math.round(value * 2) / 2, unit: quantityInfo[ref.quantity].unit };
-}
-
-function buildNumeric(variant: Extract<Variant, { format: 'numeric' }>): GenerationResult {
+function buildNumeric(variant: Extract<Variant, { format: 'numeric' }>, profile: PracticeProfile): GenerationResult {
   const circuit = makeCircuit(variant.data);
   const analyzed = analyzeCircuit(circuit);
   if (!analyzed.ok) return { ok: false, error: {
@@ -92,27 +69,35 @@ function buildNumeric(variant: Extract<Variant, { format: 'numeric' }>): Generat
     code: 'UNSUITABLE_ENTRY_VALUES', message: 'A configured case does not meet the entry number profile.',
   } };
   const basic = variant.category === 'basic-calculation';
-  const givens = basic ? inputs : inputs.filter((input) => !(
+  const givens = profile === 'analysis' ? [] : basic ? inputs : inputs.filter((input) => !(
     (input.quantity === 'voltage' && !input.componentId) || (input.quantity === 'resistance' && input.componentId)
   ));
   const component = variant.plan.target.componentId;
   const words = {
-    voltage: 'die Spannung', current: 'die Stromstärke', resistance: 'den Widerstand', power: 'die elektrische Leistung',
+    voltage: 'die Spannung', current: 'den Strom', resistance: 'den Widerstand', power: 'die elektrische Leistungsaufnahme',
   };
   const totalWords = {
-    voltage: 'die Quellenspannung', current: 'den Gesamtstrom', resistance: 'den Gesamtwiderstand', power: 'die gesamte aufgenommene Lastleistung',
+    voltage: 'die Quellenspannung', current: 'den Gesamtstrom der Schaltung', resistance: 'den Gesamtwiderstand der Schaltung', power: 'die gesamte elektrische Leistungsaufnahme der Schaltung',
   };
-  const prompt = `Berechnen Sie ${basic || component ? words[variant.plan.target.quantity] : totalWords[variant.plan.target.quantity]}${component ? ` für den Widerstand ${component}` : ''}.`;
+  const quantity = variant.plan.target.quantity;
+  const suffix = component ? quantity === 'voltage' ? ` an Widerstand ${component}`
+    : quantity === 'current' ? ` durch den Widerstand ${component}` : ` am Widerstand ${component}` : '';
+  const prompt = `Berechnen Sie ${basic || component ? words[quantity] : totalWords[quantity]}${suffix}.`;
+  const solution = profile === 'analysis' ? analysisSolution(variant.data, circuit, analyzed.value, variant.plan.target)
+    : [{ relation: variant.plan.relation, inputs, output: measurement(variant.plan.target, referenceSI) }];
+  if (!solution.every((step) => [...step.inputs, step.output].every((item) => isEntryValue(item.value)))) {
+    return { ok: false, error: { code: 'UNSUITABLE_ENTRY_VALUES', message: 'A solution does not meet the mental-arithmetic number profile.' } };
+  }
   const task: NumericTask = {
     format: 'numeric',
     learner: {
       id: variant.id, category: variant.category, prompt, givens,
       target: { ...variant.plan.target, unit: quantityInfo[variant.plan.target.quantity].unit },
-      ...(!basic ? { circuit, topology: variant.data.topology } : {}),
+      ...(!basic ? { circuit, topology: variant.data.topology, profile } : {}),
     },
     assessment: {
       referenceSI, absoluteTolerance: 0.005,
-      solution: [{ relation: variant.plan.relation, inputs, output: measurement(variant.plan.target, referenceSI) }],
+      solution,
       provenance: { circuit, target: { ...variant.plan.target } },
     },
   };
@@ -124,8 +109,9 @@ function validDraw(value: number): boolean {
 }
 
 export function generateTask(request: GenerationRequest, random: RandomSource): GenerationResult {
-  let candidates = entryVariants.filter((variant) => {
-    if (request.profile !== 'entry' || (request.category && variant.category !== request.category) ||
+  const inventory = request.profile === 'entry' ? entryVariants : request.profile === 'analysis' ? analysisVariants : [];
+  let candidates = inventory.filter((variant) => {
+    if ((request.category && variant.category !== request.category) ||
         (request.format && variant.format !== request.format)) return false;
     if (variant.format === 'choice') return !request.topology && request.resistorCount === undefined &&
       (!request.quantity || request.quantity === variant.entry.quantity);
@@ -134,11 +120,11 @@ export function generateTask(request: GenerationRequest, random: RandomSource): 
       (!request.quantity || variant.plan.target.quantity === request.quantity);
   });
   if (candidates.length > 1) candidates = candidates.filter((variant) => variant.id !== request.previousTaskId);
-  if (candidates.length === 0) return { ok: false, error: { code: 'NO_MATCHING_TASK', message: 'No entry task matches these filters.' } };
+  if (candidates.length === 0) return { ok: false, error: { code: 'NO_MATCHING_TASK', message: 'No task matches this profile and these filters.' } };
   const draw = random();
   if (!validDraw(draw)) return { ok: false, error: { code: 'INVALID_RANDOM_SOURCE', message: 'Random values must be finite and in [0, 1).' } };
   const variant = candidates[Math.floor(draw * candidates.length)];
-  if (variant.format === 'numeric') return buildNumeric(variant);
+  if (variant.format === 'numeric') return buildNumeric(variant, request.profile);
 
   const options = variant.entry.options.map((option) => ({ ...option }));
   for (let index = options.length - 1; index > 0; index--) {

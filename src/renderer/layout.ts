@@ -112,21 +112,18 @@ export function layoutCircuit(circuit: Circuit, options: LayoutOptions = {}): La
   }
 
   if (resistors.every((r) => connects(r, p, n))) {
-    const left = 210;
-    const right = left + span;
-    const firstRow = 130;
-    const lastRow = firstRow + gap * (resistors.length - 1);
-    const bottom = lastRow + 70;
+    const left = 260;
+    const right = left + span * 0.6 * (resistors.length - 1);
+    const bottom = top + 2 * gap;
     place(source, p, point(sourceX, top), n, point(sourceX, bottom));
-    wire(p, point(sourceX, top), point(left, top), point(left, lastRow));
-    wire(n, point(sourceX, bottom), point(right, bottom), point(right, firstRow));
+    wire(p, point(sourceX, top), point(right, top));
+    wire(n, point(sourceX, bottom), point(right, bottom));
     resistors.forEach((resistor, index) => {
-      const y = firstRow + gap * index;
-      place(resistor, p, point(left, y), n, point(right, y));
-      if (index < resistors.length - 1) dot(p, left, y);
-      if (index > 0) dot(n, right, y);
+      const x = left + span * 0.6 * index;
+      place(resistor, p, point(x, top), n, point(x, bottom));
+      if (index < resistors.length - 1) { dot(p, x, top); dot(n, x, bottom); }
     });
-    return finish('parallel', right + 80, bottom + 65);
+    return finish('parallel', right + 150, bottom + 70);
   }
 
   if (resistors.length === 3) {
@@ -140,39 +137,35 @@ export function layoutCircuit(circuit: Circuit, options: LayoutOptions = {}): La
       if (!feeder) continue;
       const middle = other(feeder, upper);
       const branches = resistors.filter((r) => r !== feeder);
-      const left = 300;
-      const right = left + span * 2 / 3;
-      const branchTop = top + gap;
-      const bottom = branchTop + gap * 2;
+      const left = 330;
+      const right = left + span * 0.6;
+      const bottom = top + gap * 2;
       place(source, upper, point(sourceX, top), lower, point(sourceX, bottom));
-      place(feeder, upper, point(200, top), middle, point(right, top));
-      wire(upper, point(sourceX, top), point(200, top));
-      wire(middle, point(right, top), point(right, branchTop), point(left, branchTop));
+      place(feeder, upper, point(sourceX, top), middle, point(left, top));
+      wire(middle, point(left, top), point(right, top));
       wire(lower, point(sourceX, bottom), point(right, bottom));
-      place(branches[0], middle, point(left, branchTop), lower, point(left, bottom));
-      place(branches[1], middle, point(right, branchTop), lower, point(right, bottom));
-      dot(middle, right, branchTop); dot(lower, left, bottom);
-      return finish('series-parallel', right + 180, bottom + 70);
+      place(branches[0], middle, point(left, top), lower, point(left, bottom));
+      place(branches[1], middle, point(right, top), lower, point(right, bottom));
+      dot(middle, left, top); dot(lower, left, bottom);
+      return finish('series-parallel', right + 150, bottom + 70);
     }
 
     const direct = resistors.find((r) => connects(r, p, n));
     const serial = direct ? chain(resistors.filter((r) => r !== direct), p, n) : undefined;
     if (direct && serial?.length === 2) {
       const middle = other(serial[0], p);
-      const left = 210;
-      const right = left + span;
-      const center = (left + right) / 2;
-      const firstRow = 140;
-      const secondRow = firstRow + 2 * gap;
-      const bottom = secondRow + 70;
+      const left = 260;
+      const right = left + span * 0.6;
+      const center = top + gap;
+      const bottom = top + 2 * gap;
       place(source, p, point(sourceX, top), n, point(sourceX, bottom));
-      wire(p, point(sourceX, top), point(left, top), point(left, secondRow));
-      wire(n, point(sourceX, bottom), point(right, bottom), point(right, firstRow));
-      place(direct, p, point(left, firstRow), n, point(right, firstRow));
-      place(serial[0], p, point(left, secondRow), middle, point(center, secondRow));
-      place(serial[1], middle, point(center, secondRow), n, point(right, secondRow));
-      dot(p, left, firstRow); dot(n, right, secondRow);
-      return finish('parallel-series', right + 80, bottom + 70);
+      wire(p, point(sourceX, top), point(right, top));
+      wire(n, point(sourceX, bottom), point(right, bottom));
+      place(direct, p, point(left, top), n, point(left, bottom));
+      place(serial[0], p, point(right, top), middle, point(right, center));
+      place(serial[1], middle, point(right, center), n, point(right, bottom));
+      dot(p, left, top); dot(n, left, bottom);
+      return finish('parallel-series', right + 150, bottom + 70);
     }
   }
   return fail('UNSUPPORTED_LAYOUT', 'This network does not match a supported drawing template.');

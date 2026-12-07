@@ -23,6 +23,11 @@ export function renderCircuitSvg(circuit: Circuit, options: SvgOptions = {}): Sv
   const line = (x1: number, y1: number, x2: number, y2: number): string => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   const text = (x: number, y: number, content: string, anchor = 'start', className = ''): string =>
     `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${className}">${escape(content)}</text>`;
+  const label = (x: number, y: number, id: string, anchor = 'start'): string => {
+    const parts = /^([A-Za-z]+)(\d+)$/.exec(id);
+    return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="device-label">${parts
+      ? `${escape(parts[1])}<tspan baseline-shift="sub" font-size="14">${escape(parts[2])}</tspan>` : escape(id)}</text>`;
+  };
   for (const wire of layout.wires) {
     const route = wire.points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ');
     lines.push(`<path data-node-id="${escape(wire.nodeId)}" d="${route}" fill="none"/>`);
@@ -45,15 +50,19 @@ export function renderCircuitSvg(circuit: Circuit, options: SvgOptions = {}): Sv
     if (component.kind === 'resistor') {
       lines.push(`<rect x="${x - (horizontal ? half : 12)}" y="${y - (horizontal ? 12 : half)}" width="${horizontal ? half * 2 : 24}" height="${horizontal ? 24 : half * 2}" fill="white"/>`);
     } else {
-      lines.push(`<circle cx="${x}" cy="${y}" r="27" fill="white"/>`);
-      lines.push(text(x - dx * 11, y - dy * 11 + 6, '+', 'middle', 'polarity'));
-      lines.push(text(x + dx * 11, y + dy * 11 + 6, '−', 'middle', 'polarity'));
+      lines.push(`<rect class="voltage-source" x="${x - half}" y="${y - half}" width="54" height="54" fill="white"/>`);
+      lines.push(text(x, y - 3, 'G', 'middle', 'source-symbol'));
+      lines.push(line(x - 11, y + 8, x + 11, y + 8));
+      lines.push(`<line x1="${x - 11}" y1="${y + 16}" x2="${x + 11}" y2="${y + 16}" stroke-dasharray="4 4"/>`);
+      lines.push(text(x - dx * 40 - 15, y - dy * 40 + 6, '+', 'middle', 'polarity'));
+      lines.push(text(x + dx * 40 - 15, y + dy * 40 + 6, '−', 'middle', 'polarity'));
     }
+    const visibleId = component.kind === 'voltageSource' && component.id === 'V1' ? 'G1' : component.id;
     if (horizontal && component.kind === 'resistor') {
-      lines.push(text(x, y - 26, component.id, 'middle', 'device-label'));
+      lines.push(label(x, y - 26, visibleId, 'middle'));
       lines.push(text(x, y + 42, `${parameterText(value)} ${unit}`, 'middle', 'device-value'));
     } else {
-      lines.push(text(x + 40, y - 6, component.id, 'start', 'device-label'));
+      lines.push(label(x + 40, y - 6, visibleId));
       lines.push(text(x + 40, y + 21, `${parameterText(value)} ${unit}`, 'start', 'device-value'));
     }
     lines.push('</g>');
@@ -61,7 +70,7 @@ export function renderCircuitSvg(circuit: Circuit, options: SvgOptions = {}): Sv
   for (const dot of layout.junctions) lines.push(`<circle class="junction" data-node-id="${escape(dot.nodeId)}" cx="${dot.x}" cy="${dot.y}" r="4" fill="currentColor"/>`);
   const description = circuit.components.map((component) => component.kind === 'resistor'
     ? `${component.id}: ${parameterText(component.resistanceOhm)} Ω zwischen ${component.fromNodeId} und ${component.toNodeId}.`
-    : `${component.id}: ${parameterText(component.voltageV)} V, Pluspol ${component.positiveNodeId}, Minuspol ${component.negativeNodeId}.`).join(' ');
+    : `${component.id === 'V1' ? 'G1' : component.id}: ${parameterText(component.voltageV)} V, Pluspol ${component.positiveNodeId}, Minuspol ${component.negativeNodeId}.`).join(' ');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="circuit-svg" viewBox="0 0 ${layout.width} ${layout.height}" role="img" aria-labelledby="${prefix}-title ${prefix}-desc" focusable="false">
 <title id="${prefix}-title">Gleichstrom-Widerstandsschaltung</title>
 <desc id="${prefix}-desc">${escape(description)}</desc>

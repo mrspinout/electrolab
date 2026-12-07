@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ElectroLab – deterministische Browserprüfung</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import '/src/style.css';
+      import { mountApp } from '/src/ui/app.ts';
+      // Valid deterministic source, selecting known pool cases without production hooks.
+      mountApp(document.querySelector('#app'), () => 0.99);
+    </script>
+  </body>
+</html>
