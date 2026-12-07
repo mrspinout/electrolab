@@ -61,7 +61,7 @@ Die Typen sind schreibgeschützt; die Objekte werden nicht zur Laufzeit eingefro
 | `basic-calculation` – Grundberechnungen | Vier Zahlensätze mit je sechs Ziel-/Formelkombinationen: U, I, R aus dem ohmschen Gesetz sowie P, U, I aus der Leistungsbeziehung; insgesamt 24 Varianten |
 | `circuit-calculation` – Schaltungsberechnungen | 20 Zahlensätze mit insgesamt 180 Zielvarianten; Einzelwiderstand, Serie und Parallel mit zwei bis vier Widerständen sowie beide gemischten Grundformen mit drei Widerständen |
 
-Die [Zahlenvorlagen](../src/generator/templates.ts) bilden das endliche Angebot. Für drei und vier parallele Widerstände werden zunächst gleiche Werte verwendet. Die gemischten Formen sind R1 + (R2 parallel R3) sowie R1 parallel (R2 + R3). Der Generator ist damit breiter als die noch nicht implementierte Darstellung. Die Engine bleibt in Anzahl und Verschachtelung unbeschränkt durch diesen Pool.
+Die [Zahlenvorlagen](../src/generator/templates.ts) bilden das endliche Angebot. Für drei und vier parallele Widerstände werden zunächst gleiche Werte verwendet. Die gemischten Formen sind R1 + (R2 parallel R3) sowie R1 parallel (R2 + R3). Der Renderer unterstützt sämtliche Generatorvorlagen. Die Engine bleibt in Anzahl und Verschachtelung unbeschränkt durch diesen Pool.
 
 Alle elektrischen Werte des Pools sind positiv, höchstens 100 SI-Einheiten gross und ganz- oder halbzahlig. Die Prüfung umfasst Gesamt- und Komponentenwerte sowie die nötigen arithmetischen Zwischenwerte der vorgesehenen Lösung. Die Zweier-Parallelschaltung verwendet die Produkt-/Summenformel; die gleichwertigen drei oder vier Parallelwiderstände erlauben R_ges = R / n. Ein kuratiertes Zahlenpaar ersetzt keine Prüfung des gesamten erforderlichen Rechenwegs.
 
@@ -80,7 +80,7 @@ Arithmetischer Anspruch, Massvorsätze, Schaltungskomplexität, Rechenaufwand, H
 - Topologien heissen `single`, `series`, `parallel`, `series-parallel` und `parallel-series`.
 - `previousTaskId` schliesst den unmittelbar vorherigen fachlichen Inhalt aus, sofern passende Alternativen bestehen. Eine andere Optionsreihenfolge zählt nicht als neuer Inhalt.
 
-Ohne weitere Filter wird gleichverteilt unter passenden Varianten gewählt, nicht gleichverteilt unter Kategorien. Die spätere Oberfläche kann Kategorien ausdrücklich auswählen. Es gibt keine versteckte Generatorhistorie; für eine Folge wird dieselbe Zufallsquelle weiterverwendet und die letzte Kennung übergeben.
+Ohne weitere Filter wird gleichverteilt unter passenden Varianten gewählt, nicht gleichverteilt unter Kategorien. Die Oberfläche wählt Kategorien ausdrücklich und filtert Schaltungsaufgaben nach Topologie und Anzahl. Es gibt keine versteckte Generatorhistorie; für eine Folge wird dieselbe Zufallsquelle weiterverwendet und die letzte Kennung übergeben.
 
 `seededRandom(seed)` liefert eine Mulberry32-Zufallsquelle. Der Seed muss eine sichere Ganzzahl sein und wird auf 32 Bit normalisiert. Gleicher Seed, gleiche Aufrufreihenfolge und Filter einschliesslich vorheriger Kennung erzeugen beim gleichen Poolstand dieselben Aufgaben und Optionsreihenfolgen. Die Kennungen beginnen mit `entry-v1`; inhaltliche Änderungen bestehender Fälle erfordern eine bewusste Nachführung der Kennungen bzw. Poolversion. Metadatenkennungen sind keine darzustellenden Aufgabentexte.
 
@@ -106,4 +106,4 @@ Die numerische Bewertung verwendet die ungerundete Referenz mit absoluter Tolera
 
 Die Tests prüfen jede freigegebene Variante vollständig, alle Zahlenvorlagen gegen unabhängige Gesamtreferenzen und die öffentliche Engine, Zielabdeckung, sichtbare Angaben und die benötigten Zwischenergebnisse. Ergänzend werden 100 Aufgaben je Topologie/Anzahl, Reproduzierbarkeit, Wiederholungsvermeidung und alle möglichen richtigen Auswahlpositionen geprüft. Eingabeformate, falsche/ungültige Antworten, Toleranzgrenzen sowie getrennte Lösungen sind separat getestet. `npm test` führt auch alle bisherigen Engine-Tests aus; `npm run build` prüft die Typen einschliesslich Tests.
 
-Nicht enthalten sind SVG-/UI-Darstellung, freie Formeleingaben, Einheiten im Antwortfeld, Massvorsätze, allgemeine Schwierigkeitsregeln, adaptive Auswahl oder selbstständige mehrstufige Einstiegsaufgaben. Die Aufgabenansicht und die strukturierten Lösungen sind Datenverträge für die folgende Etappe.
+Freie Formeleingaben, Einheiten im Antwortfeld, Massvorsätze, allgemeine Schwierigkeitsregeln, adaptive Auswahl und selbstständige mehrstufige Einstiegsaufgaben sind nicht enthalten. Die [Oberfläche und der SVG-Renderer](RENDERER.md) verwenden die Aufgabenansicht und die strukturierten Lösungen über die beschriebenen Schnittstellen; sie sind keine Bestandteile des Generators oder der Antwortbewertung.

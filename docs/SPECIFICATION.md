@@ -25,11 +25,11 @@ Die folgende Einstufung unterscheidet Generator und Renderer. Die Engine unterst
 | Einzelwiderstand | Muss | Muss |
 | Zwei Widerstände in Serie | Muss | Muss |
 | Zwei Widerstände parallel | Muss | Muss |
-| Drei bis vier Widerstände in Serie oder parallel | Muss | Kann |
-| R1 in Serie mit der Parallelschaltung aus R2 und R3 | Muss | Kann |
-| R1 parallel zur Serieschaltung aus R2 und R3 | Muss | Kann |
+| Drei bis vier Widerstände in Serie oder parallel | Muss | Muss |
+| R1 in Serie mit der Parallelschaltung aus R2 und R3 | Muss | Muss |
+| R1 parallel zur Serieschaltung aus R2 und R3 | Muss | Muss |
 
-Die zusätzlichen Generatorvorlagen gehören zum vereinbarten Umfang von Etappe 2. Ihre grafische Darstellung kommt nur infrage, wenn sie ohne wesentlichen Mehraufwand innerhalb der bestehenden Modulgrenzen möglich ist; Muss-Darstellungen dürfen dadurch nicht verzögert oder qualitativ eingeschränkt werden. Die spätere Oberfläche darf über Generatorfilter ein kleineres, tatsächlich darstellbares Angebot auswählen.
+Alle Generatorvorlagen gehören auch zum vereinbarten Rendererumfang von Etappe 3. Die Oberfläche bietet Einzelwiderstand, Serie und Parallel mit jeweils zwei bis vier Widerständen sowie beide gemischten Formen mit drei Widerständen an. «Zufall» wechselt zwischen diesen neun Kombinationen aus Topologie und Anzahl. Die Engine bleibt davon unabhängig erweiterbar.
 
 Das knotenbasierte Schaltungsmodell ist unabhängig vom Berechnungsverfahren und von Layoutvorlagen. Die Engine verwendet intern eine Serien-/Parallelreduktion mit anschliessender Rückverteilung von Spannungen und Strömen. Der Reduktionsbaum und die ungerundeten Betriebswerte seiner Teilgruppen bleiben intern für spätere Lösungswege zugänglich; eine öffentliche Erklärungsschnittstelle gehört nicht zu Etappe 1. Allgemeine, nicht reduzierbare Netzwerke erfordern später ein weiteres Berechnungsverfahren.
 
@@ -114,9 +114,9 @@ Akzeptiere Dezimalpunkt und Dezimalkomma sowie ein optionales Vorzeichen. Die ge
 
 Eine responsive HTML/CSS-Seite, desktoporientiert, auch auf kleineren Bildschirmen nutzbar. Keine Anmeldung und keine Serverkommunikation für die Übungsfunktion.
 
-1. Aufgabenkategorie wählen: Grundwissen, Grundberechnungen, Schaltungsberechnungen oder «Zufall». Nur für Schaltungsberechnungen zusätzlich eine unterstützte Topologie oder «Zufall» wählen. Biete nur tatsächlich darstellbare Topologien an. «Zufall» bezeichnet die zufällige Auswahl und ist von einer gemischten Widerstandsschaltung zu unterscheiden.
+1. Eine der drei Aufgabenkategorien wählen: Grundwissen, Grundberechnungen oder Schaltungsberechnungen. Nur für Schaltungsberechnungen zusätzlich eine konkrete Kombination aus Topologie und Anzahl oder «Zufall» wählen. «Zufall» bezeichnet die zufällige Auswahl und ist von einer gemischten Widerstandsschaltung zu unterscheiden.
 2. Aufgabe mit klarer Fragestellung und gegebenen Informationen anzeigen; bei Schaltungsberechnungen mit Schaltbild, bei Auswahlfragen mit Antwortoptionen.
-3. Zahlenwert mit sichtbarer Einheit eingeben oder genau eine Antwortoption auswählen; Antwort per Button oder Enter prüfen.
+3. Zahlenwert mit sichtbarer Einheit eingeben oder genau eine Antwortoption auswählen; Antwort per Button und bei Zahlenaufgaben auch mit Enter prüfen.
 4. Sachliche Rückmeldung: korrekt, noch nicht korrekt oder ungültige Eingabe. Erneute Versuche ermöglichen.
 5. Auf Abruf einen kurzen, fachlich nachvollziehbaren Lösungsweg mit Formel, eingesetzten Werten und Ergebnis bzw. eine Begründung der korrekten Auswahl anzeigen. Nutze die in der Aufgabe gegebenen Informationen; keine verdeckten Berechnungsschritte und keine Vermutung über den tatsächlichen Lösungsweg des Lernenden.
 6. Neue Aufgabe erzeugen und vorherige Eingaben, Lösung und Rückmeldungen zurücksetzen.
@@ -130,8 +130,10 @@ SVG mit europäisch üblichen, IEC-orientierten Schaltzeichen, insbesondere rech
 - Jeder Widerstand trägt seine eindeutige Bezeichnung und den gegebenen Wert, die Quelle ihre Spannung.
 - Verbindungen, Knoten und Komponenten müssen mit dem Schaltungsmodell übereinstimmen. Keine versehentlichen Kurzschlüsse durch grafische Leitungsführung oder irreführende Kreuzungen.
 - Für die wenigen unterstützten Topologien sind feste Layoutvorlagen zulässig. Eine automatische Layout-Engine ist nicht erforderlich.
-- Gesuchte Komponenten können dezent hervorgehoben werden, ohne die Lösung vorwegzunehmen.
+- Die Vorlagen werden aus tatsächlichen Anschlüssen erkannt, nicht aus Bauteilnamen oder Array-Reihenfolgen. Layoutdaten enthalten geordnete Komponentenanschlüsse, Leiterzüge und Knotenpositionen getrennt vom elektrischen Modell. Reihenabstand und Zweigspanne sind parametrierbar.
+- Stabile Komponenten- und Knotenkennungen im SVG bereiten spätere Hervorhebungen, Pfeile und Interaktionen vor. Diese Funktionen gehören noch nicht zum MVP.
 - Einheiten, Bezeichnungen und Werte bleiben auch bei kleinerer Darstellung lesbar. Sinnvolle textliche Alternativbeschreibung des Schaltbilds vorsehen.
+- Die Oberfläche verwendet nur `getTaskView`; der Renderer erhält ausschliesslich deren vollständig gegebenes `Circuit`, niemals Bewertung oder Engine-Lösung. Auf schmalen Bildschirmen darf allein die Schaltbildfläche horizontal rollen, um Beschriftungen lesbar zu halten.
 
 ## 6. Technische Architektur
 
@@ -159,6 +161,8 @@ Die Engine erhält ein Schaltungsmodell und gibt ein strukturiertes, typisiertes
 Generator, Antwortbewertung und Renderer verwenden bei Schaltungsaufgaben den fachlichen Kern, nicht umgekehrt. Aufgaben- und Antworttypen unterscheiden numerische Aufgaben und Auswahlfragen ausdrücklich; eine Schaltung ist nicht für jede Kategorie verpflichtend. Kataloginhalte und Auswahlbewertung gehören ausserhalb des Solvers. Der Renderer zeigt nur die gegebenen Werte, solange die Lösung nicht angefordert wurde. Lösungswege werden anhand der tatsächlichen Aufgabe und berechneter Werte erstellt, ohne eine zweite numerische Referenzberechnung einzuführen.
 
 Generator und Bewertung haben getrennte öffentliche Einstiege: `generateTask(request, random)` und `assessAnswer(task, answer)`. `getTaskView(task)` projiziert die Lernendenangaben; `getSolution(task)` liefert auf Abruf eine Erklärung bzw. strukturierte Lösungsschritte. Datenverträge, Filter und Grenzen stehen in [Aufgaben und Bewertung](TASKS.md). Die Module benötigen weder DOM noch Persistenz und verwenden keine zusätzliche Laufzeitbibliothek.
+
+`renderCircuitSvg(circuit, options)` erzeugt SVG als Zeichenfolge und liefert die getrennten Layoutdaten zurück. Das Modul benötigt kein DOM und keinen Solver. `ui/state.ts` enthält die testbaren Zustandsübergänge, `ui/format.ts` die sachlichen Rückmeldungen und Formatierung bereits berechneter Lösungsschritte, `ui/app.ts` die DOM-Anbindung. `main.ts` setzt die Module zusammen. API und Grenzen stehen in [SVG-Renderer und Oberfläche](RENDERER.md).
 
 ## 7. Tests und Abnahmekriterien
 
@@ -201,16 +205,18 @@ Generatorprüfungen verwenden zusätzlich die ganzzahligen Beispiele aus Abschni
 - [x] Generatorregeln beschränken den Solver nicht. Das allgemeine Aufgabenmodell erlaubt mehrstufige Lösungswege ohne vorgegebene Hilfsgrössen; unabhängige Schwierigkeitsdimensionen sind dokumentiert, ohne ein allgemeines Regelwerk zu implementieren.
 - [x] Numerische Antwortbewertung akzeptiert korrekte gerundete und genauere Eingaben sowie Dezimalpunkt/-komma; Toleranzgrenzen und ungültige Eingaben sind getestet. Auswahlbewertung unterscheidet richtige, falsche, fehlende und unbekannte Antwort-IDs.
 - [x] Erklärungen und strukturierte Lösungsschritte stimmen mit Angaben, Einheiten und Engine-Ergebnissen überein und sind von der Lernendenansicht getrennt.
-- [ ] Darstellung der Lösungen nur auf Abruf sowie Formatierung der Lösungsschritte sind in der Oberfläche geprüft.
-- [ ] Alle Muss-Topologien und aufgenommenen Kann-Topologien sind grafisch korrekt und lesbar. Alle Aufgabenkategorien sind per Tastatur bedienbar; Aufgaben- und Kategorienwechsel setzen Eingaben, Auswahl, Lösung und Rückmeldungen zuverlässig zurück.
-- [ ] `npm test` führt die Tests einmalig aus, `npm run build` ist erfolgreich; die Browserprüfung ist dokumentiert.
-- [ ] Keine Anmeldung, keine personenbezogenen Daten, keine externen Laufzeitdienste notwendig.
+- [x] Darstellung der Lösungen nur auf Abruf sowie Formatierung der Lösungsschritte sind für Auswahl und Zahlenantworten im Browser geprüft.
+- [x] Geometrische Konnektivität sämtlicher Generatorvorlagen, umgekehrte Anschlüsse/Quellenpolarität und Namenswechsel sind automatisiert geprüft. Keine Leiterkreuzung verbindet versehentlich unterschiedliche Knoten. Nur gegebene Modellparameter werden beschriftet.
+- [x] Zustandswechsel und Rücksetzungen sind automatisiert geprüft; Kategorienwechsel, erneute Versuche und numerische Eingabe mit Enter wurden zusätzlich im Browser bedient.
+- [ ] Vollständige visuelle Schlussabnahme aller korrigierten Vorlagen, mobile Ansicht und durchgehende Tastaturprüfung aller Bedienelemente. Die eingeschränkte Browserprüfung ist im [Prüfprotokoll](MVP-VERIFICATION.md) dokumentiert.
+- [x] `npm test`, strikte TypeScript-Prüfung und Produktions-Build sind erfolgreich; vorhandene und ergänzte Tests werden gemeinsam ausgeführt.
+- [x] Keine Anmeldung, keine personenbezogenen Daten, keine externen Laufzeitdienste notwendig.
 
 ## 8. Umsetzung in Etappen
 
 1. Knotenbasiertes Schaltungsmodell und Engine für vollständig serien-/parallelreduzierbare Netzwerke; Reduktionsbaum und interne Zwischenergebnisse erhalten, Minuspol als Referenz. Vitest und strikte TypeScript-Prüfung einrichten; fachliche Referenz-, Vorzeichen-, Invarianten- und Fehlertests ausführen.
 2. Geprüfte Aufgabenkataloge, Generator mit Einstiegsprofil sowie Zahlen- und Auswahlbewertung mit Tests.
-3. SVG-Renderer für die Muss-Darstellungen; Erklärungen, Lösungswege und einfache Web-Oberfläche für alle drei Kategorien. Weitere Darstellungen nur nach der Aufwandsschranke aus Abschnitt 2.1.
+3. SVG-Renderer für alle Generatorvorlagen; Erklärungen, Lösungswege und einfache responsive Web-Oberfläche für alle drei Kategorien, einschliesslich Integration und Zustandswechsel.
 4. Integration, fachliche und visuelle Prüfung, Build und Dokumentation.
 
 Jede Etappe soll einen überprüfbaren Zwischenstand liefern. Insbesondere die Engine soll bereits vor der Entwicklung der Oberfläche isoliert geprüft werden können.
@@ -219,11 +225,11 @@ Jede Etappe soll einen überprüfbaren Zwischenstand liefern. Insbesondere die E
 
 - Freies algebraisches Umstellen und Schaltungsaufgaben mit unbekannten Modellparametern; Grundberechnungen mit unbekanntem U, R, I oder P sowie Formelauswahl gehören bereits zum MVP.
 - Weitere Schwierigkeitsprofile nach Abschnitt 3; elektrische Energie und Wirkungsgrad.
-- Aufgabenangebote über die Muss- und Kann-Varianten aus Abschnitt 2.1 hinaus; nicht serien-/parallelreduzierbare Netzwerke, weitere Quellen und Bauelemente; Knotenanalyse, sofern sinnvoll.
+- Aufgabenangebote über die Varianten aus Abschnitt 2.1 hinaus; nicht serien-/parallelreduzierbare Netzwerke, weitere Quellen und Bauelemente; Knotenanalyse, sofern sinnvoll.
 - Vertiefte Verständnis-, Prognose-, Diagnose- und Transferaufgaben über die einfachen Grundwissensfragen hinaus, z. B. begründete Aussagen zu Auswirkungen von Schaltungsänderungen; interaktive Messungen und Fehlerdiagnose.
 - Kompetenzbasierte Levels, adaptive Aufgaben, praxisnahe Missionen, Spielstand und gegebenenfalls Phaser oder eine andere Spieloberfläche.
 - GitHub-Pages-Deployment, bei Bedarf später Internationalisierung. Keine Veröffentlichung ohne Freigabe.
 
 ## 10. Offene Entscheidungen
 
-Vor der breiteren Nutzung sind insbesondere zu klären: konkrete curriculare Zuordnung und Lernziele, erweiterte Aufgabenpools und spätere Schwierigkeitsprofile, Notation und Rundungspraxis dieser späteren Profile, Lizenzierung sowie konkrete Gestaltung und Hosting. Der Aufwand für die zusätzlichen Schaltungsdarstellungen wird in Etappe 3 geprüft; die Muss-Abnahme bleibt davon unabhängig. Das Einstiegsprofil und die übrigen Muss-Anforderungen gelten bis zu einer ausdrücklich vereinbarten Änderung.
+Vor der breiteren Nutzung sind insbesondere zu klären: konkrete curriculare Zuordnung und Lernziele, erweiterte Aufgabenpools und spätere Schwierigkeitsprofile, Notation und Rundungspraxis dieser späteren Profile, Lizenzierung sowie Hosting. Die abschliessende fachliche, didaktische und gestalterische Beurteilung erfolgt an der lokalen Vorschau; verbleibende Browserprüfungen sind im Prüfprotokoll ausgewiesen. Das Einstiegsprofil und die übrigen Muss-Anforderungen gelten bis zu einer ausdrücklich vereinbarten Änderung.

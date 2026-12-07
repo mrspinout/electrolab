@@ -44,9 +44,13 @@ npm run build
 npm run preview
 ```
 
-## Nutzungskonzept
+## Nutzung
 
-ElectroLab ist für die Nutzung ohne Installation, Anmeldung und Backend direkt im Browser konzipiert. Lernende wählen einen Aufgabenbereich, bearbeiten eine Aufgabe und prüfen ihre Antwort. Sachliches Feedback ermöglicht weitere Versuche; Erklärungen und Lösungswege sind auf Abruf zugänglich.
+ElectroLab läuft ohne Anmeldung und Backend direkt im Browser. Wählen Sie Grundwissen, Grundberechnungen oder Schaltungsberechnungen. Bei Schaltungsberechnungen lässt sich eine konkrete Schaltung oder ein zufälliger Wechsel wählen.
+
+Wählen Sie eine Antwort aus oder geben Sie den Zahlenwert in der angezeigten Einheit ein. «Antwort prüfen» gibt sachliches Feedback; Zahlenantworten können auch mit Enter geprüft werden. Weitere Versuche sind möglich. Erklärungen und Lösungswege werden erst auf Abruf angezeigt. «Neue Aufgabe» sowie ein Wechsel von Kategorie oder Schaltung setzen Antwort, Rückmeldung und Lösung zurück.
+
+Auf schmalen Bildschirmen bleibt das Schaltbild zur Erhaltung der Lesbarkeit horizontal verschiebbar. Alle Eingaben und Schaltflächen sind mit der Tastatur erreichbar; die Übungsfunktion speichert keine Antworten über die laufende Sitzung hinaus.
 
 Die Web-App kann als statische Website bereitgestellt werden. Eine Veröffentlichung setzt die Freigabe des Projektverantwortlichen voraus.
 
@@ -56,5 +60,6 @@ Die Web-App kann als statische Website bereitgestellt werden. Eine Veröffentlic
 - [Spezifikation](docs/SPECIFICATION.md): verbindlicher Funktionsumfang, fachliche Anforderungen, Modulgrenzen und Abnahmekriterien.
 - [Engine-Schnittstelle](docs/ENGINE.md): Schaltungsmodell, Berechnungsaufruf, Vorzeichen und Fehlerbehandlung.
 - [Aufgaben und Bewertung](docs/TASKS.md): Datenmodell, reproduzierbare Generierung, Einstiegsprofil und Antwortbewertung.
+- [SVG-Renderer und Oberfläche](docs/RENDERER.md): Vorlagen, Schnittstellen und Zusammenspiel der Module.
 
 Dieses README beschreibt die langfristige Ausrichtung sowie Einrichtung und Nutzung. Kurzfristige Entwicklungsstände und erledigte Arbeitsschritte gehören nicht hierher; bei Bedarf kann dafür eine separate `ROADMAP.md` eingeführt werden.
